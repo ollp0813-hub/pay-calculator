@@ -1,660 +1,1699 @@
-<!-- ... existing code ... -->
-  <title>나만의 작업 페이 계산기 & 정산서 생성기</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Pretendard & Inter Font -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
-            mono: ['Inter', 'Pretendard', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#151e32',
-              925: '#0b1120',
-              950: '#070b14',
-            }
-          }
-        }
-      }
-    }
-  </script>
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="페이계산기" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>작업 페이 계산기 & 정산 대장</title>
   <style>
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
+    /* ==========================================================================
+       1. 디자인 토큰 & 테마 변수 (외부 CDN 의존성 제로, 순수 CSS)
+       ========================================================================== */
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-sub: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-hover: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --primary-border: rgba(79, 70, 229, 0.35);
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #e11d48;
+      --rose-soft: rgba(244, 63, 94, 0.1);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html.dark {
+      --bg-body: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-sub: #162033;
+      --bg-input: #0b1221;
+      --bg-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #64748b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.45);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. 기본 리셋 & 유틸리티
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
     }
-    input[type="number"] {
-      -moz-appearance: textfield;
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
-    }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. 상단 헤더 & 컨테이너 레이아웃
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-local {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-icon {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .main-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       4. 10일 정산 리마인더 배너
+       ========================================================================== */
+    .reminder-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: #ffffff;
+      border: 1px solid #312e81;
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .reminder-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .dday-badge {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .dday-badge.is-today {
+      background: #10b981;
+      border-color: #34d399;
+      color: #022c22;
+    }
+
+    .reminder-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .reminder-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .reminder-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: auto;
+    }
+
+    .unpaid-summary-box {
+      text-align: right;
+    }
+
+    .unpaid-summary-label {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .unpaid-summary-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fcd34d;
+    }
+
+    .btn-banner {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-banner:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ==========================================================================
+       5. 메인 2단 그리드 (좌측 계산기 / 우측 정산서 & 바구니)
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    /* 프리셋 2열 그리드 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface-sub);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .preset-btn.active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preset-btn.active .preset-name {
+      color: var(--primary);
+    }
+
+    .tax-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .tax-pill.yes {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tax-pill.no {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .preset-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .preset-cycle {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* 입력 박스 & 폼 컨트롤 */
+    .sub-panel {
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-ctrl:focus {
+      border-color: var(--primary);
+    }
+
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-unit .input-ctrl {
+      padding-right: 32px;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* 3.3% 세금 토글 버튼 */
+    .tax-toggle-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tax-toggle-btn.active {
+      border-color: var(--amber-border);
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* 분/초 퀵 버튼 */
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip-btn.reset {
+      color: var(--rose);
+    }
+
+    /* 단일 계산 실시간 프리뷰 박스 */
+    .live-preview-box {
+      background: linear-gradient(135deg, var(--primary-soft), rgba(16, 185, 129, 0.06));
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .preview-row.total {
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .preview-net-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       6. 우측 정산 바구니 & 맞춤 정산서 생성기
+       ========================================================================== */
+    .basket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .basket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .basket-item-info {
+      min-width: 0;
+    }
+
+    .basket-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .basket-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .basket-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .basket-item-price {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-del-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .btn-del-sm:hover {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    /* 양식 선택 탭 */
+    .template-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tpl-tab {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface-sub);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .tpl-tab.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .sub-option-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .invoice-textarea {
+      width: 100%;
+      min-height: 235px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .invoice-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       7. 하단 월별 정산 대장 & 입금 관리
+       ========================================================================== */
+    .ledger-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .kpi-card.amber {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+    .kpi-card.amber .kpi-val { color: var(--amber); }
+
+    .kpi-card.emerald {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .kpi-card.emerald .kpi-val { color: var(--emerald); }
+
+    .kpi-card.primary {
+      background-color: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .kpi-card.primary .kpi-val { color: var(--primary); }
+
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-ctrl {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-surface-sub);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: var(--bg-hover);
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      transition: transform 0.1s ease;
+    }
+
+    .status-badge:active {
+      transform: scale(0.95);
+    }
+
+    .status-badge.unpaid {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-badge.paid {
+      background-color: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       8. 모바일 하단 고정 퀵 바
+       ========================================================================== */
+    .mobile-sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (min-width: 768px) {
+      .mobile-sticky-bar {
+        display: none;
+      }
+      .main-container {
+        padding-bottom: 36px;
+      }
+    }
+
+    /* ==========================================================================
+       9. 모달 & 토스트
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-manage-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1fr 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface-sub);
+    }
+
+    @media (max-width: 600px) {
+      .preset-manage-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    @media (min-width: 768px) {
+      .toast-container {
+        bottom: 24px;
+      }
+    }
+
+    .toast-msg {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .toast-msg.error {
+      background-color: #881337;
+      border-color: #fb7185;
+    }
+  
+    /* 추가 기능: 기존 테마와 독립적으로 동작 */
+    .workspace-grid {grid-template-columns:minmax(0,1fr)}
+    @media(min-width:960px){.workspace-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+    .card,.field-group,.kpi-card,.header-inner>*{min-width:0}
+    .input-ctrl,.filter-ctrl{min-width:0;max-width:100%}
+    .kpi-val,.preview-net-val{overflow-wrap:anywhere}
+    .extra-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .extra-tools>*{min-width:0}
+    .extra-note{font-size:12px;color:var(--text-sub);overflow-wrap:anywhere}
+    .extra-detail>summary{cursor:pointer;font-weight:800;font-size:14px;padding:8px 0}
+    .extra-detail[open]>summary{margin-bottom:12px}
+    .extra-chart{display:grid;gap:10px;margin:12px 0}
+    .extra-track{height:9px;border-radius:9px;background:var(--bg-hover);overflow:hidden}
+    .extra-fill{height:100%;background:var(--primary);border-radius:9px}
+    .extra-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;overflow-wrap:anywhere}
+    .extra-row>*{min-width:0}
+    .extra-clock{font-size:24px;font-weight:800;color:var(--primary)}
+    .mobile-sticky-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+    .modal-box{max-height:88vh;max-height:88dvh}
+    #ledgerSection,#analyticsSection{scroll-margin-top:120px}
+    @media(max-width:767px){
+      .header-inner{padding:10px 12px;gap:8px}.app-header{position:static}
+      .brand-title{flex-wrap:wrap;font-size:14px}.header-actions{width:100%;gap:6px}
+      .main-container{padding:12px 10px calc(110px + env(safe-area-inset-bottom,0px));gap:12px}
+      .card{padding:14px}.card-header,.sub-option-bar,.preview-row{flex-wrap:wrap}
+      .reminder-banner{padding:12px}.reminder-right{margin-left:0;flex-wrap:wrap}
+      .preset-bottom{flex-wrap:wrap;gap:3px}.field-label{flex-wrap:wrap;gap:3px}
+      .input-ctrl,.filter-ctrl,.invoice-textarea{font-size:16px!important}
+      .btn,.chip-btn,.tpl-tab,.status-badge{min-height:44px;white-space:normal}
+      .btn-del-sm{min-width:36px;min-height:36px}
+      .mobile-sticky-bar{gap:6px;padding-left:10px;padding-right:10px;flex-wrap:wrap}
+      .mobile-sticky-bar .btn{font-size:12px;padding:8px}
+      .table-wrap table{min-width:0;display:block}.table-wrap thead{display:none}.table-wrap tbody{display:grid;gap:10px}
+      .table-wrap tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--border-color);border-radius:10px;padding:8px}
+      .table-wrap td{display:block;text-align:left!important;padding:7px;border:0;overflow-wrap:anywhere}
+      .table-wrap td:nth-child(2){grid-column:1/-1;grid-row:2}.table-wrap td:nth-child(3):before{content:'세전 / 공제';display:block;font-size:11px;color:var(--text-muted)}
+      .table-wrap td:nth-child(4):before{content:'실수령액';display:block;font-size:11px;color:var(--text-muted)}
+      .table-wrap td:nth-child(6){grid-column:1/-1}.table-wrap td:nth-child(5){grid-column:1/-1}
+      .preset-manage-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:380px){.preset-grid,.kpi-grid,.action-row-2{grid-template-columns:minmax(0,1fr)}.quick-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
   </style>
+
+<style>
+#payGuide {color:var(--text-main);background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:0;width:min(94vw,560px);max-height:88vh;max-height:88dvh;margin:auto;overflow:auto;box-shadow:var(--shadow-md)}
+#payGuide::backdrop{background:rgba(2,6,23,.78)}
+#payGuide .guide-head,#payGuide .guide-foot{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg-surface);position:sticky;z-index:1}
+#payGuide .guide-head{top:0;border-bottom:1px solid var(--border-color)}
+#payGuide .guide-foot{bottom:0;border-top:1px solid var(--border-color);flex-wrap:wrap}
+#payGuide .guide-body{padding:18px;display:grid;gap:12px;font-size:14px;line-height:1.7}
+#payGuide .guide-body ol{padding-left:22px} #payGuide .guide-body li{margin:6px 0}
+#payGuide .guide-example{padding:12px;background:var(--bg-surface-sub);border:1px solid var(--border-color);border-radius:10px;overflow-wrap:anywhere}
+#payGuide .guide-progress{height:5px;background:var(--border-color);border-radius:8px;overflow:hidden} #payGuideProgress{height:100%;background:var(--primary);transition:width .2s}
+#payGuide .btn{min-height:42px} #payGuideIndex{width:100%;font-size:16px}
+.pay-guide-target{outline:2px solid var(--primary);outline-offset:4px;scroll-margin-top:160px}
+@media(max-width:600px){#payGuide .guide-body{padding:14px} #payGuide .guide-head,#payGuide .guide-foot{padding:10px 14px} #payGuide .guide-foot .btn{flex:1}}
+</style>
+
+<style id="refined-ui">
+:root{--bg-body:#f5f5f7;--bg-surface:#fff;--bg-surface-sub:#f5f5f7;--bg-input:#f5f5f7;--bg-hover:#eaeaec;--border-color:#e5e5e9;--border-strong:#d1d1d6;--text-main:#1d1d1f;--text-sub:#525257;--text-muted:#68686e;--primary:#0066cc;--primary-hover:#005bb9;--primary-soft:#edf5ff;--primary-border:#a7cbed;--emerald:#237b49;--amber:#926000;--rose:#c72c40;--shadow-sm:none;--shadow-md:0 12px 36px #00000018;--radius-sm:9px;--radius-md:12px;--radius-lg:17px}
+html.dark{--bg-body:#101012;--bg-surface:#1c1c1e;--bg-surface-sub:#252527;--bg-input:#252527;--bg-hover:#303033;--border-color:#303033;--border-strong:#454549;--text-main:#f5f5f7;--text-sub:#c7c7cc;--text-muted:#a0a0a7;--primary:#79baff;--primary-hover:#a3d0ff;--primary-soft:#203246;--primary-border:#416a92;--emerald:#64d49a;--amber:#ffd080;--rose:#ff8290;--shadow-sm:none;--shadow-md:0 12px 36px #0005}
+html,body{font-size:14px;line-height:1.55;letter-spacing:-.015em} .mono{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:0}
+.app-header{box-shadow:none;background:var(--bg-surface)} .header-inner{max-width:1160px;padding:14px 24px;gap:12px} .brand-icon{background:var(--text-main);color:var(--bg-surface);box-shadow:none;border-radius:10px;width:36px;height:36px} .brand-title{font-size:17px;font-weight:700;letter-spacing:-.04em}.brand-sub{font-size:12px;color:var(--text-muted)}
+.badge-local{background:none;border:0;color:var(--text-muted);font-weight:500;padding:2px 0;font-size:11px}
+.main-container{max-width:1160px;padding:24px 24px 48px;gap:18px}.workspace-grid{gap:18px}.card{padding:22px;box-shadow:none}.card-header{margin-bottom:18px;padding-bottom:13px}.card-title{font-size:18px;font-weight:700;letter-spacing:-.04em}.section-label,.field-label{font-size:13px;font-weight:600;color:var(--text-sub)}
+@media(min-width:960px){.workspace-grid{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}}
+.reminder-banner{background:var(--bg-surface);color:var(--text-main);border:1px solid var(--border-color);box-shadow:none;padding:13px 18px;gap:12px}.dday-badge{background:var(--bg-surface-sub);border:0;color:var(--text-main);font-size:14px;padding:8px 12px}.reminder-title{color:var(--text-main);font-weight:600;font-size:14px}.reminder-desc,.unpaid-summary-label{color:var(--text-muted)}.unpaid-summary-val{color:var(--amber);font-size:16px}.btn-banner{background:var(--bg-surface-sub);border:1px solid var(--border-color);color:var(--text-main)}.btn-banner:hover{background:var(--bg-hover)}
+.btn{font-size:13px;font-weight:600;padding:9px 13px;min-height:36px;box-shadow:none;letter-spacing:-.02em}.btn-primary,.tpl-tab.active{background:#0071e3;color:#fff;border-color:#0071e3;box-shadow:none}.btn-primary:hover{background:#0065cd}.btn-emerald{background:var(--bg-surface-sub);border-color:var(--border-strong);color:var(--emerald)}.btn-secondary{background:var(--bg-surface-sub);border-color:transparent}.btn-icon{padding:7px}
+.preset-btn{padding:11px 12px;border-color:var(--border-color);gap:5px}.preset-btn.active{box-shadow:none;border-color:var(--primary);background:var(--primary-soft)}.preset-name{font-size:14px;font-weight:650}.preset-bottom{font-size:12px}.tax-pill{font-weight:600;font-size:11px}.sub-panel{padding:13px;border-color:transparent;gap:12px}.form-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.input-ctrl,.filter-ctrl{font-size:14px;min-height:39px;font-weight:500;border-color:var(--border-strong);background:var(--bg-input)}.sub-panel .input-ctrl,.sub-panel .tax-toggle-btn,.sub-panel .chip-btn{background:var(--bg-surface)}.input-ctrl:focus,.filter-ctrl:focus{outline:2px solid var(--primary-border);outline-offset:1px}.input-ctrl::placeholder{color:var(--text-muted)}.tax-toggle-btn{min-height:39px;font-weight:600}.chip-btn{font-weight:600;padding:7px 3px}.live-preview-box{background:var(--bg-surface-sub);border:0;padding:14px}.preview-row{font-size:13px}.preview-row.total{font-size:14px;border-top:1px solid var(--border-color)}.preview-net-val{font-size:24px;font-weight:700;letter-spacing:-.04em}.invoice-textarea{font-size:14px;line-height:1.75;min-height:285px;font-weight:400;letter-spacing:0;resize:vertical}.template-tabs{gap:3px;background:var(--bg-surface-sub);padding:3px;border-radius:10px}.tpl-tab{border:0;background:transparent;font-size:13px;font-weight:600;padding:8px 4px}.tpl-tab.active{background:var(--bg-surface);color:var(--text-main);box-shadow:0 1px 4px #0002}.sub-option-bar{flex-wrap:wrap}.basket-item{border-color:var(--border-color)}.kpi-grid{gap:8px}.kpi-card,.kpi-card.primary,.kpi-card.amber,.kpi-card.emerald{background:var(--bg-surface-sub);border:0;padding:14px}.kpi-label{font-size:12px;font-weight:500;color:var(--text-muted)}.kpi-val{font-size:20px;font-weight:700;letter-spacing:-.04em}.extra-detail>summary{font-size:15px;font-weight:650;padding:10px 0}.extra-detail:not(.sub-panel) .extra-detail{border-top:1px solid var(--border-color)}.extra-note,.extra-row{font-size:13px}.extra-clock{font-weight:650}.extra-track{height:6px}.modal-head,.modal-body{padding:18px 22px}.status-badge{font-weight:600}.toast-msg{border-radius:12px}.btn:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:767px){.header-inner{padding:12px 14px}.brand-title{font-size:16px}.header-actions{gap:5px}.header-actions .btn{flex:1;font-size:12px;padding:7px 9px}.header-actions .btn-icon{flex:0 0 40px}.main-container{padding:14px 12px calc(120px + env(safe-area-inset-bottom,0px));gap:14px}.workspace-grid{gap:14px}.card{padding:16px}.card-title{font-size:17px}.btn,.chip-btn,.tpl-tab{min-height:44px}.reminder-banner{padding:14px}.reminder-right{width:100%;justify-content:space-between}.unpaid-summary-box{text-align:left}.kpi-val{font-size:18px}.invoice-textarea{min-height:240px}.mobile-sticky-bar{box-shadow:none}.sub-panel .input-ctrl{min-height:44px}.filter-group{max-width:100%}.filter-ctrl{min-height:44px}.brand-sub{line-height:1.4}.action-row-2 .btn{white-space:normal}.mobile-sticky-bar>div:last-child{flex-wrap:wrap}}
+@media(max-width:420px){.form-grid-2{grid-template-columns:minmax(0,1fr)}.quick-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.preset-grid,.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-top{flex-wrap:wrap}.preset-name{white-space:normal}.kpi-val{font-size:17px}.card-header{align-items:flex-start}.header-actions .btn{flex:1 1 auto}.header-actions .btn-icon{flex:0 0 44px}}
+</style>
+
+<style id="editorial-ui">
+:root{--bg-body:#f7f7f5;--bg-surface:#fff;--bg-surface-sub:#f4f4f2;--bg-input:#f3f3f1;--bg-hover:#eaeae7;--border-color:#e5e5e1;--border-strong:#b9b9b5;--text-main:#20201f;--text-sub:#50504d;--text-muted:#686864;--primary:#20201f;--primary-hover:#444441;--primary-soft:#eeeeea;--primary-border:#777773;--emerald:#187746;--emerald-soft:#edf5ed;--emerald-border:#b9d8c2;--amber:#926019;--amber-soft:#faf2e4;--amber-border:#e4d4b5;--rose:#bd3434;--rose-soft:#faeaea;--radius-sm:5px;--radius-md:7px;--radius-lg:10px;--shadow-sm:none;--shadow-md:none; color-scheme:light}
+html.dark{--bg-body:#111112;--bg-surface:#111112;--bg-surface-sub:#1b1b1d;--bg-input:#1b1b1d;--bg-hover:#262628;--border-color:#2b2b2d;--border-strong:#626264;--text-main:#f4f4f2;--text-sub:#c0c0bd;--text-muted:#a0a09d;--primary:#f4f4f2;--primary-hover:#d6d6d3;--primary-soft:#252527;--primary-border:#a0a09d;--emerald:#8bc99a;--emerald-soft:#1b2920;--emerald-border:#405a46;--amber:#e1ba79;--amber-soft:#30271b;--amber-border:#59482d;--rose:#ee9292;--rose-soft:#322121;--shadow-sm:none;--shadow-md:none;color-scheme:dark}
+html,body{font-size:15px;line-height:1.65;letter-spacing:-.025em;scroll-padding-top:90px} .mono,.tabular-nums{font-variant-numeric:tabular-nums;letter-spacing:-.015em} .app-header{background:var(--bg-body);border-color:var(--border-color);box-shadow:none}.header-inner{max-width:1240px;padding:18px 32px}.brand-icon{width:32px;height:32px;border-radius:5px;background:transparent;color:var(--text-main);border:1px solid var(--border-strong)}.brand-title{font-size:17px;font-weight:750;gap:10px}.brand-sub{font-size:12px;line-height:1.5}.header-actions{gap:8px}.header-actions .btn{background:transparent;border:1px solid transparent}.header-actions .btn:hover{background:var(--bg-hover)}.header-actions .btn-icon{border-color:var(--border-color)}
+.main-container{max-width:1240px;padding:28px 32px 64px;gap:28px}.workspace-grid{gap:0;grid-template-columns:minmax(0,1fr)}.card{border:0;border-radius:0;background:transparent;padding:0;min-width:0}.workspace-grid>.card{padding:8px 0 28px}.workspace-grid>.card+ .card{border-top:1px solid var(--border-color);padding-top:28px}.card-header{padding-bottom:16px;margin-bottom:22px;border-color:var(--border-color);flex-wrap:wrap}.card-title{font-size:21px;font-weight:750;letter-spacing:-.055em;line-height:1.35}.section-label,.field-label{font-size:13px;color:var(--text-sub);font-weight:600;gap:8px;flex-wrap:wrap}.section-label{margin-bottom:12px}.badge-local{font-size:11px;letter-spacing:0}.reminder-banner{border:0;border-bottom:1px solid var(--border-color);border-radius:0;background:transparent;padding:0 0 22px;gap:12px}.dday-badge{border:1px solid var(--border-color);border-radius:5px;background:transparent;font-size:13px}.reminder-title{font-size:14px}.reminder-desc{font-size:12px}.unpaid-summary-val{color:var(--text-main);font-size:18px}.btn-banner{background:transparent;border-color:var(--border-strong);border-radius:5px}
+.btn{font-size:14px;font-weight:600;min-height:42px;padding:9px 14px;border-radius:5px;box-shadow:none;letter-spacing:-.025em;white-space:normal}.btn-primary,.btn-primary:hover{background:var(--text-main);color:var(--bg-body);border:1px solid var(--text-main)}.btn-primary:hover{opacity:.86}.btn-secondary,.btn-emerald{background:transparent;border:1px solid var(--border-strong);color:var(--text-main)}.btn-secondary:hover,.btn-emerald:hover{background:var(--bg-hover)}.btn-icon{min-width:42px}.preset-grid{gap:8px;margin-bottom:24px}.preset-btn{border-radius:5px;background:transparent;border:1px solid var(--border-color);padding:13px 12px;gap:5px;min-width:0}.preset-btn.active{border-color:var(--text-main);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--text-main)}.preset-name{font-size:15px;font-weight:700}.preset-bottom{font-size:12px;gap:5px;flex-wrap:wrap}.tax-pill{font-size:10px;border-radius:3px;padding:2px 5px}.sub-panel{background:transparent;border:0;border-radius:0;padding:0;gap:17px;margin-bottom:22px}.form-grid-2{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.field-group{min-width:0;gap:7px}.input-ctrl,.filter-ctrl,.sub-panel .input-ctrl{border:1px solid transparent;border-bottom-color:var(--border-strong);border-radius:4px 4px 0 0;background:var(--bg-input);font-size:15px;font-weight:500;min-height:46px;padding:11px 12px;max-width:100%;min-width:0}.input-ctrl:focus,.filter-ctrl:focus{outline:1px solid var(--text-main);outline-offset:1px}.input-with-unit{min-width:0}.input-with-unit .input-ctrl{padding-right:34px}.tax-toggle-btn,.sub-panel .tax-toggle-btn{min-height:46px;background:var(--bg-input);border:1px solid var(--border-color);border-radius:5px;gap:4px}.tax-toggle-btn.active{background:var(--amber-soft);border-color:var(--amber-border)}.quick-chips{gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}.chip-btn,.sub-panel .chip-btn{background:transparent;border:1px solid var(--border-color);border-radius:4px;font-size:12px;min-height:38px}.live-preview-box{background:var(--bg-surface-sub);border:0;border-radius:6px;padding:18px;gap:10px}.preview-row{font-size:13px;gap:10px}.preview-row.total{align-items:flex-end;padding-top:14px;font-size:14px}.preview-net-val{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.055em;color:var(--text-main);white-space:nowrap}.template-tabs{border-radius:0;padding:0;background:transparent;gap:0;border-bottom:1px solid var(--border-color);margin-bottom:18px}.tpl-tab{border:0;border-radius:0;background:transparent;font-size:13px;min-height:44px;padding:10px 4px;color:var(--text-muted);border-bottom:2px solid transparent}.tpl-tab.active{background:transparent;box-shadow:none;color:var(--text-main);border-bottom:2px solid var(--text-main)}.sub-option-bar{gap:10px;flex-wrap:wrap;margin-bottom:14px}.invoice-textarea{background:var(--bg-surface-sub);border:1px solid var(--border-color);border-radius:5px;font-size:15px;line-height:1.8;min-height:320px;padding:18px;letter-spacing:0}.basket-item{border-radius:0;border:0;border-bottom:1px solid var(--border-color);background:transparent;padding:12px 0}.basket-list{gap:0}.basket-item-title{font-size:14px}.basket-item-meta{font-size:12px}.basket-item-price{font-size:14px}.action-row-2{gap:10px;margin-top:16px}.extra-detail{border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color);padding:0}.extra-detail>summary{list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:650;font-size:15px;padding:16px 0;min-height:48px}.extra-detail>summary::-webkit-details-marker{display:none}.extra-detail>summary::after{content:'+';font-size:22px;font-weight:400;color:var(--text-muted);margin-left:auto}.extra-detail[open]>summary::after{content:'−'}.extra-detail[open]{padding-bottom:18px}.extra-detail[open]>summary{margin-bottom:8px}#analyticsSection .extra-detail .extra-detail{border-bottom:0}.extra-clock{font-size:32px;letter-spacing:-.045em;color:var(--text-main);margin:10px 0}.extra-note,.extra-row{font-size:13px}.extra-track{height:5px;border-radius:2px}.extra-fill{border-radius:2px}.kpi-grid{gap:0;border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color);margin:14px 0 20px}.kpi-card,.kpi-card.primary,.kpi-card.amber,.kpi-card.emerald{background:transparent;border:0;border-radius:0;padding:15px 12px;min-width:0}.kpi-card.primary .kpi-val{color:var(--text-main)}.kpi-label{font-size:12px}.kpi-val{font-size:23px;overflow-wrap:anywhere;font-weight:700}.ledger-header{gap:16px}.filter-toolbar{gap:12px}.filter-group{min-width:0;max-width:100%;gap:8px}.table-wrap{overflow-x:auto;overscroll-behavior-x:contain}th{font-size:12px;background:transparent}td{font-size:14px}.status-badge{border-radius:4px}.modal-backdrop{background:#0008}.modal-box,#payGuide{background:var(--bg-body);border-radius:10px;border-color:var(--border-color);box-shadow:none}.modal-title{font-size:18px}.modal-body{gap:18px}.modal-head{padding:20px}.preset-manage-row{background:transparent;border-radius:5px}.toast-msg{border-radius:5px}.mobile-sticky-bar{background:var(--bg-body);border-top:1px solid var(--border-color);box-shadow:none}#payGuide .guide-body{padding:24px;gap:16px;font-size:15px;line-height:1.8}#payGuide .guide-head,#payGuide .guide-foot{background:var(--bg-body)}#payGuide .guide-example{border:0;background:var(--bg-surface-sub);border-radius:5px}#payGuideStepTitle{font-size:23px!important;letter-spacing:-.05em}#payGuide .guide-progress{height:3px}.pay-guide-target{scroll-margin-top:110px}
+@media(min-width:960px){.workspace-grid{grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:38px}.workspace-grid>.card{padding:0 0 24px}.workspace-grid>.card+ .card{border-top:0;border-left:1px solid var(--border-color);padding:0 0 24px 38px}}
+@media(max-width:959px){.main-container{max-width:720px}.header-inner{max-width:720px}.workspace-grid>.card+ .card{padding-top:26px}}
+@media(max-width:767px){html,body{scroll-padding-top:20px}.app-header{position:relative}.header-inner{padding:20px 20px 12px;gap:12px}.brand{width:100%}.brand-title{font-size:17px;flex-wrap:wrap}.brand-sub{font-size:11px}.header-actions{width:100%;gap:3px;flex-wrap:wrap}.header-actions .btn{flex:1 1 auto;padding:8px 7px;font-size:12px;min-height:44px}.header-actions .btn-icon{flex:0 0 44px}.main-container{padding:20px 20px calc(130px + env(safe-area-inset-bottom,0px));gap:24px}.card-title{font-size:21px}.card-header{margin-bottom:20px}.reminder-right{width:100%;justify-content:space-between}.reminder-left{gap:10px}.reminder-desc{font-size:12px}.form-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.input-ctrl,.filter-ctrl,.sub-panel .input-ctrl,.invoice-textarea{font-size:16px!important;min-height:48px}.invoice-textarea{min-height:270px}.btn,.chip-btn,.tpl-tab{min-height:44px}.preset-name{font-size:14px;white-space:normal}.preset-top{flex-wrap:wrap}.preview-net-val{font-size:26px}.mobile-sticky-bar{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));gap:8px}.mobile-sticky-bar>div:first-child{min-width:0}.mobile-sticky-bar>div:last-child{flex-wrap:nowrap;gap:5px!important}.mobile-sticky-bar .btn{font-size:12px;padding:9px 10px;white-space:nowrap}.kpi-val{font-size:20px}.kpi-card{padding:14px 8px}.modal-box,#payGuide{max-height:88dvh}.modal-body{padding:18px}.pay-guide-target{scroll-margin-top:20px}}
+@media(max-width:380px){.main-container,.header-inner{padding-left:15px;padding-right:15px}.mobile-sticky-bar{padding-left:12px;padding-right:12px}.mobile-sticky-bar .btn{padding:8px 7px}.quick-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.form-grid-2{grid-template-columns:minmax(0,1fr)}.preview-row.total{flex-wrap:wrap}.preview-net-val{font-size:27px}.action-row-2{grid-template-columns:1fr}.brand-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+<body>
 
-  <!-- Toast 알림 컨테이너 -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-925/90 border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 flex items-center justify-center shadow-sm">
-          <i data-lucide="calculator" class="w-5 h-5"></i>
+  <!-- 상단 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="14" x2="16" y2="14"></line>
+            <line x1="8" y1="18" x2="12" y2="18"></line>
+          </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight">작업 페이 계산기 & 정산서</h1>
-            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <i data-lucide="lock" class="w-3 h-3"></i> 기기 로컬 전용
-            </span>
+          <div class="brand-title">
+            <span>작업 페이 계산기 &amp; 정산 대장</span>
+            <span class="badge-local">로컬 전용</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">다중 작업 합산 · 클라이언트별 정산 문구 자동 생성</p>
+          <div class="brand-sub">채널별 단가·정산 주기 연동 · 다중 영상 합산 · 맞춤 정산서 복사</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openProfileModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 transition-all">
-          <i data-lucide="user-check" class="w-4 h-4 text-indigo-500"></i>
-          <span>내 정산 정보</span>
+      <div class="header-actions">
+        <button type="button" id="payGuideOpen" class="btn btn-secondary" aria-haspopup="dialog">? 사용 가이드</button>
+        <button type="button" id="pwaInstallBtn" class="btn btn-primary hidden" onclick="triggerPwaInstall()">
+          앱 설치
         </button>
-
-        <button onclick="openPresetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 transition-all">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
-          <span class="hidden sm:inline">단가 관리</span>
+        <button type="button" class="btn btn-secondary" onclick="openProfileModal()">
+          내 정산 정보
         </button>
-
-        <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 transition-all" title="백업 및 복원">
-          <i data-lucide="database" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
+        <button type="button" class="btn btn-secondary" onclick="openPresetModal()">
+          단가·주기 설정
         </button>
-
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70 transition-all" title="테마 전환">
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="toggleTheme()" title="다크/라이트 모드 전환" aria-label="테마 전환">
+          <span id="themeIconText">☀️</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 메인 콘텐츠 그리드 -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+  <!-- 메인 컨테이너 -->
+  <main class="main-container">
 
-      <!-- 좌측: 작업 계산기 & 현재 정산 바구니 (5 cols) -->
-      <section class="lg:col-span-5 space-y-5">
-        <div class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm p-5 sm:p-6 space-y-5">
-          
-          <!-- 1. 채널 / 클라이언트 프리셋 선택 -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-indigo-500"></i>
-                1. 채널 / 단가 선택
+    <!-- 10일 정기 정산 리마인더 배너 -->
+    <section class="reminder-banner" aria-label="정산 리마인더">
+      <div class="reminder-left">
+        <div id="reminderDdayBadge" class="dday-badge mono">D-6</div>
+        <div>
+          <div id="reminderTitle" class="reminder-title">다음 정기 정산일(12/10)까지 6일 남았습니다.</div>
+          <div id="reminderDesc" class="reminder-desc">현재 입금 대기 중인 내역을 확인하고 정산서를 발송하세요.</div>
+        </div>
+      </div>
+      <div class="reminder-right">
+        <div class="unpaid-summary-box">
+          <div class="unpaid-summary-label">전체 미입금(입금 예정)</div>
+          <div id="bannerUnpaidTotal" class="unpaid-summary-val mono tabular-nums">0원 (0건)</div>
+        </div>
+        <button type="button" class="btn-banner" onclick="scrollToUnpaid()">미입금 보기 ↓</button>
+      </div>
+    </section>
+
+    <!-- 2단 작업 영역 -->
+    <div class="workspace-grid">
+
+      <!-- 좌측: 단가 선택 및 분·초 정밀 계산기 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. 작업 분량 &amp; 단가 계산</h2>
+          <span id="activeCycleBadge" class="badge-local">익월 10일 자동 연동</span>
+        </div>
+
+        <!-- 채널/단가 프리셋 -->
+        <div class="section-label">
+          <span>채널 / 프로젝트 선택</span>
+          <button type="button" style="color: var(--primary); font-size: 12px; font-weight: 700;" onclick="openPresetModal()">프리셋 편집</button>
+        </div>
+        <div id="presetButtonsContainer" class="preset-grid"></div>
+
+        <!-- 단가 및 3.3% 설정 -->
+        <div class="sub-panel">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="rateInput">
+                <span>분당 단가</span>
+                <span id="perSecHint" class="mono" style="color: var(--primary); font-size: 11px;">초당 ~233.33원</span>
               </label>
-              <button onclick="openPresetModal()" class="text-xs text-slate-500 hover:text-indigo-500 dark:text-slate-400 dark:hover:text-indigo-400 font-medium">
-                단가 편집
+              <div class="input-with-unit">
+                <input type="number" id="rateInput" class="input-ctrl tabular-nums" min="0" step="100" value="14000" oninput="onSingleInputChanged()" />
+                <span class="input-unit">원</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">원천징수 (3.3%)</span>
+              <button type="button" id="taxToggleBtn" class="tax-toggle-btn active" onclick="toggleTax()">
+                <span id="taxToggleText">3.3% 공제 적용</span>
+                <span id="taxToggleState" class="mono">ON</span>
               </button>
             </div>
-            <div id="presetButtonsContainer" class="grid grid-cols-2 gap-2">
-              <!-- JS 렌더링 -->
-            </div>
           </div>
 
-          <!-- 단가 & 세금 미세 조정 -->
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/80 border border-slate-200/70 dark:border-slate-800 space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="rateInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  분당 단가 <span id="perSecHint" class="text-[11px] font-mono text-indigo-500">(초당 ~233.33원)</span>
-                </label>
-                <div class="relative">
-                  <input type="number" id="rateInput" min="0" step="100" value="14000"
-                    class="w-full pl-3 pr-7 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    oninput="calculateSinglePreview()" />
-                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">원</span>
-                </div>
-              </div>
+          <!-- 작업물 제목 -->
+          <div class="field-group">
+            <label class="field-label" for="videoTitleInput">
+              <span>작업물 제목 (영상명)</span>
+              <span style="font-size: 11px; color: var(--text-muted);">예: 상황극 영상, 크루 대전 영상</span>
+            </label>
+            <input type="text" id="videoTitleInput" class="input-ctrl" placeholder="영상 제목을 입력하세요" oninput="onSingleInputChanged()" />
+          </div>
 
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">원천징수 (3.3%)</label>
-                <button type="button" id="taxToggleBtn" onclick="toggleTax()"
-                  class="w-full py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-between transition-all">
-                  <span id="taxToggleLabel">3.3% 원천징수</span>
-                  <span id="taxToggleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold">적용</span>
-                </button>
+          <!-- 분 / 초 입력 -->
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="minsInput">분 (min)</label>
+              <div class="input-with-unit">
+                <input type="number" id="minsInput" class="input-ctrl tabular-nums" min="0" value="0" oninput="onSingleInputChanged()" />
+                <span class="input-unit">분</span>
               </div>
             </div>
 
-            <div id="customProjectNameWrapper" class="hidden">
-              <label for="customProjectNameInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">직접 입력 채널명</label>
-              <input type="text" id="customProjectNameInput" placeholder="예: 외주 단건 편집" value="직접 입력"
-                class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            </div>
-          </div>
-
-          <!-- 2. 작업물 제목 & 영상 길이 (분 / 초) -->
-          <div class="space-y-3">
-            <div>
-              <label for="videoTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                2. 작업물 제목 (영상명)
+            <div class="field-group">
+              <label class="field-label" for="secsInput">
+                <span>초 (sec)</span>
+                <span id="totalSecsHint" class="mono" style="font-size: 11px; color: var(--text-muted);">총 0초</span>
               </label>
-              <input type="text" id="videoTitleInput" placeholder="예: 상황극 영상, 크루 대전 영상"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i>
-                  영상 분량 (분 / 초)
-                </label>
-                <button type="button" onclick="resetDuration()" class="text-xs text-slate-400 hover:text-rose-500 flex items-center gap-1 transition-colors">
-                  <i data-lucide="rotate-ccw" class="w-3 h-3"></i> 초기화
-                </button>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 mb-2">
-                <div class="relative">
-                  <input type="number" id="minutesInput" min="0" value="6" placeholder="0"
-                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-lg font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    oninput="calculateSinglePreview()" />
-                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">분</span>
-                </div>
-                <div class="relative">
-                  <input type="number" id="secondsInput" min="0" max="59" value="32" placeholder="0"
-                    class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-lg font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    oninput="normalizeSecondsAndCalculate()" />
-                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">초</span>
-                </div>
-              </div>
-
-              <!-- 빠른 시간 추가 칩 -->
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="addDuration(0, 30)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">+30초</button>
-                <button type="button" onclick="addDuration(1, 0)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">+1분</button>
-                <button type="button" onclick="addDuration(5, 0)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">+5분</button>
-                <button type="button" onclick="addDuration(10, 0)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">+10분</button>
+              <div class="input-with-unit">
+                <input type="number" id="secsInput" class="input-ctrl tabular-nums" min="0" max="59" value="0" oninput="onSingleInputChanged()" />
+                <span class="input-unit">초</span>
               </div>
             </div>
           </div>
 
-          <!-- 현재 입력 건 실시간 미리보기 바 -->
-          <div class="p-3.5 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 flex items-center justify-between gap-3">
-            <div>
-              <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
-                <span id="singlePreviewDuration">6분 32초 (392초)</span>
-                <span>·</span>
-                <span id="singlePreviewUnit" class="font-mono text-indigo-300">초당 ~233.33원</span>
-              </div>
-              <div class="mt-0.5 flex items-baseline gap-2">
-                <span class="text-xs text-slate-400">세전</span>
-                <span id="singlePreviewGross" class="text-lg font-extrabold tabular-nums">91,466원</span>
-                <span id="singlePreviewNetHint" class="text-[11px] text-slate-400 tabular-nums">(실수령 88,448원)</span>
-              </div>
-            </div>
-
-            <button type="button" onclick="addItemToBatch()"
-              class="shrink-0 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center gap-1.5 transition-all">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>목록에 담기</span>
-            </button>
+          <!-- 빠른 분량 칩 -->
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="addDuration(0, 30)">+30초</button>
+            <button type="button" class="chip-btn" onclick="addDuration(1, 0)">+1분</button>
+            <button type="button" class="chip-btn" onclick="addDuration(5, 0)">+5분</button>
+            <button type="button" class="chip-btn" onclick="addDuration(10, 0)">+10분</button>
+            <button type="button" class="chip-btn reset" onclick="resetDuration()">초기화</button>
           </div>
+        </div>
 
-          <!-- 3. 현재 정산 목록 (다중 영상 합산 바구니) -->
-          <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-500"></i>
-                현재 정산 묶음 (<span id="batchCountBadge" class="text-indigo-500">0</span>건)
-              </h3>
-              <button type="button" onclick="clearBatchItems()" class="text-xs text-slate-400 hover:text-rose-500 transition-colors">
-                목록 비우기
-              </button>
-            </div>
-
-            <div id="batchItemsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-              <!-- JS로 담긴 영상 리스트 렌더링 -->
-            </div>
-
-            <!-- 합계 요약 박스 -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-800 space-y-1.5 text-xs">
-              <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                <span>세전 총금액</span>
-                <span id="batchTotalGross" class="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">0원</span>
-              </div>
-              <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                <span id="batchTaxLabel">3.3% 공제액</span>
-                <span id="batchTotalTax" class="font-mono text-rose-500 dark:text-rose-400 tabular-nums">-0원</span>
-              </div>
-              <div class="pt-1.5 border-t border-slate-200/80 dark:border-slate-700/80 flex justify-between items-center text-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-200">최종 지급 받을 금액</span>
-                <span id="batchTotalNet" class="font-mono font-extrabold text-base text-indigo-600 dark:text-indigo-400 tabular-nums">0원</span>
-              </div>
-            </div>
-
-            <!-- 월별 장부에 영구 기록 버튼 -->
-            <div class="flex items-center gap-2">
-              <input type="date" id="workDateInput"
-                class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-              <button type="button" onclick="saveBatchToHistory()"
-                class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
-                <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-400"></i>
-                <span>월별 정산 대장에 저장</span>
-              </button>
-            </div>
+        <details class="sub-panel extra-detail" id="workTimerPanel">
+          <summary>실제 작업 시간 기록 <span id="timerMini" class="extra-note"></span></summary>
+          <p class="extra-note">영상 분량과 별개인 실제 편집 시간입니다. 정산 기록에 함께 저장됩니다.</p>
+          <div id="workClock" class="extra-clock mono">00:00:00</div>
+          <div class="extra-tools"><button type="button" id="timerToggle" class="btn btn-primary">시작</button><button type="button" id="timerReset" class="btn btn-secondary">초기화</button></div>
+          <div class="form-grid-2"><label class="field-group extra-note">실제 작업 시간 (시간)<input id="workHours" type="number" min="0" step="1" class="input-ctrl" value="0"></label><label class="field-group extra-note">분<input id="workMinutes" type="number" min="0" step="1" class="input-ctrl" value="0"></label></div>
+          <button type="button" id="timerManual" class="btn btn-secondary">수동 시간 적용</button>
+        </details>
+        <!-- 현재 입력 건 실시간 계산 결과 -->
+        <div class="live-preview-box">
+          <div class="preview-row">
+            <span>현재 입력 건 세전 금액</span>
+            <span id="singleGrossDisplay" class="mono tabular-nums" style="font-weight: 700;">0원</span>
           </div>
+          <div class="preview-row">
+            <span id="singleTaxLabel">3.3% 원천징수 공제 (원 단위 절사)</span>
+            <span id="singleTaxDisplay" class="mono tabular-nums" style="color: var(--rose); font-weight: 700;">0원</span>
+          </div>
+          <div class="preview-row total">
+            <span>현재 건 예상 실수령액</span>
+            <span id="singleNetDisplay" class="preview-net-val mono tabular-nums">0원</span>
+          </div>
+        </div>
 
+        <!-- 정산 바구니 담기 버튼 -->
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14px;" onclick="addItemToBatch()">
+            + 정산서에 이 영상 담기 (다중 영상 합산 가능)
+          </button>
         </div>
       </section>
 
-      <!-- 우측: 클라이언트별 맞춤형 정산 양식 복사기 (7 cols) -->
-      <section class="lg:col-span-7 space-y-5">
-        <div class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm p-5 sm:p-6 space-y-5">
-          
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
-                <i data-lucide="file-text" class="w-5 h-5 text-indigo-500"></i>
-                클라이언트 맞춤 정산서 복사기
-              </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">전달할 상대에 맞춰 양식을 고른 뒤 원클릭으로 복사하세요.</p>
-            </div>
+      <!-- 우측: 다중 영상 정산 바구니 & 맞춤 정산서 자동 생성 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. 정산서 자동 생성 &amp; 복사</h2>
+          <button type="button" id="clearBatchBtn" class="hidden" style="font-size: 12px; color: var(--rose); font-weight: 700;" onclick="clearBatch()">바구니 비우기</button>
+        </div>
 
-            <!-- 양식 탭 선택 -->
-            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 self-start">
-              <button type="button" id="tabTemplateMachu" onclick="setTemplateStyle('machu')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-                마추 양식
-              </button>
-              <button type="button" id="tabTemplateTaepung" onclick="setTemplateStyle('taepung')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-                강태풍 양식
-              </button>
-              <button type="button" id="tabTemplateSimple" onclick="setTemplateStyle('simple')"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">
-                일반/도일성
-              </button>
+        <!-- 담긴 영상 목록 -->
+        <div id="batchContainer" class="hidden">
+          <div class="section-label">
+            <span>정산서에 담긴 작업 목록 (<span id="batchCountBadge">0</span>편)</span>
+            <span class="mono" style="font-size: 11px; color: var(--primary);">합산 계산 적용 중</span>
+          </div>
+          <div id="batchList" class="basket-list"></div>
+        </div>
+
+        <!-- 양식 선택 탭 -->
+        <div class="section-label">
+          <span>클라이언트별 정산서 양식</span>
+          <span id="profileStatusHint" style="font-size: 11px; color: var(--amber); cursor: pointer;" onclick="openProfileModal()">내 정산 정보 확인 →</span>
+        </div>
+        <div class="template-tabs">
+          <button type="button" id="tplBtn_machu" class="tpl-tab active" onclick="setTemplateStyle('machu')">마추 상세형</button>
+          <button type="button" id="tplBtn_taepung" class="tpl-tab" onclick="setTemplateStyle('taepung')">강태풍 요약형</button>
+          <button type="button" id="tplBtn_simple" class="tpl-tab" onclick="setTemplateStyle('simple')">일반/도일성형</button>
+        </div>
+
+        <!-- 양식별 세부 옵션 & 지급일 -->
+        <div class="sub-option-bar">
+          <div id="taepungModeWrap" class="hidden" style="display: flex; align-items: center; gap: 6px;">
+            <label for="taepungCompactChk" style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600;">
+              <input type="checkbox" id="taepungCompactChk" onchange="regenerateInvoiceText()" />
+              <span>한 줄 요약형으로 보기</span>
+            </label>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-left: auto;">
+            <label for="paydayDateInput" style="font-weight: 600;">지급일:</label>
+            <input type="date" id="paydayDateInput" class="filter-ctrl" onchange="regenerateInvoiceText()" />
+          </div>
+        </div>
+
+        <!-- 정산서 텍스트 출력칸 -->
+        <textarea id="invoiceTextarea" class="invoice-textarea mono" spellcheck="false" aria-label="생성된 정산서 본문"></textarea>
+
+        <!-- 복사 및 월별 대장 저장 -->
+        <div class="sub-panel" style="margin-top: 12px; margin-bottom: 0;">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="workDateInput">작업 완료일</label>
+              <input type="date" id="workDateInput" class="input-ctrl" style="padding: 7px 10px; font-size: 13px;" onchange="onWorkDateChanged()" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="initialStatusSelect">저장 시 입금 상태</label>
+              <select id="initialStatusSelect" class="input-ctrl" style="padding: 7px 10px; font-size: 13px;">
+                <option value="UNPAID">입금 대기 (미입금)</option>
+                <option value="PAID">입금 완료</option>
+              </select>
             </div>
           </div>
 
-          <!-- 양식별 세부 옵션 컨트롤 바 -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 dark:bg-slate-850/70 p-3.5 rounded-xl border border-slate-200/70 dark:border-slate-800">
-            <!-- 지급일 선택 (마추 양식 등에서 자동 요일 계산) -->
-            <div class="sm:col-span-5">
-              <label for="paydayDateInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                지급 예정일 <span id="paydayFormattedBadge" class="text-indigo-500 font-bold ml-1"></span>
-              </label>
-              <input type="date" id="paydayDateInput" onchange="regenerateInvoiceText()"
-                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            </div>
-
-            <!-- 양식 옵션 토글들 -->
-            <div class="sm:col-span-7 flex flex-wrap items-center gap-2 sm:justify-end pt-2 sm:pt-4">
-              <label id="taepungFormatToggleWrap" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
-                <input type="checkbox" id="taepungCompactCheck" onchange="regenerateInvoiceText()" class="rounded text-indigo-600" />
-                <span>한 줄 요약형</span>
-              </label>
-
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
-                <input type="checkbox" id="includeAccountInfoCheck" checked onchange="regenerateInvoiceText()" class="rounded text-indigo-600" />
-                <span>정산 정보 포함</span>
-              </label>
-
-              <button type="button" onclick="openProfileModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition-colors">
-                <i data-lucide="edit-3" class="w-3 h-3"></i>
-                <span>내 정보 수정</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 내 정산 정보 미입력 안내 배너 (정보가 비어있을 때만 표시) -->
-          <div id="missingProfileBanner" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
-              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-              <span>성함·주민등록번호·계좌번호가 비어 있습니다. 브라우저에 저장해 두면 자동으로 채워집니다.</span>
-            </div>
-            <button type="button" onclick="openProfileModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors">
-              지금 입력
+          <div class="action-row-2">
+            <button type="button" class="btn btn-primary" style="padding: 11px;" onclick="copyInvoiceText()">
+              정산서 원클릭 복사
+            </button>
+            <button type="button" class="btn btn-emerald" style="padding: 11px;" onclick="saveToLedger()">
+              정산 대장에 기록
             </button>
           </div>
-
-          <!-- 복사 텍스트 미리보기 & 직접 수정 가능한 에디터 -->
-          <div class="relative">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">전송용 텍스트 미리보기 (필요시 직접 수정 가능)</span>
-              <button type="button" onclick="regenerateInvoiceText(true)" class="text-xs text-slate-400 hover:text-indigo-500 flex items-center gap-1 transition-colors">
-                <i data-lucide="refresh-cw" class="w-3 h-3"></i> 양식 새로고침
-              </button>
-            </div>
-
-            <textarea id="invoicePreviewTextarea" rows="15"
-              class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-y"></textarea>
-          </div>
-
-          <!-- 원클릭 복사 액션 바 -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-            <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-500"></i>
-              입력한 개인정보는 외부 서버로 전송되지 않고 내 브라우저에만 보관됩니다.
-            </p>
-            <button type="button" id="copyInvoiceBtn" onclick="copyInvoiceText()"
-              class="py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all">
-              <i data-lucide="copy" class="w-4 h-4"></i>
-              <span>정산서 원클릭 복사</span>
-            </button>
-          </div>
-
         </div>
       </section>
     </div>
 
-    <!-- 하단 섹션: 월별 정산 기록 대장 -->
-    <section class="space-y-4 pt-2">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section id="analyticsSection" class="card">
+      <details class="extra-detail"><summary>수익 분석 · 월간 예측</summary>
+      <div class="extra-tools" style="margin-bottom:12px"><label class="extra-note" for="analysisMonth">분석 월</label><input type="month" class="filter-ctrl" id="analysisMonth"><label class="extra-note" for="monthlyGoal">월 목표 (원)</label><input type="number" min="0" step="10000" class="filter-ctrl" id="monthlyGoal" placeholder="목표 없음" style="width:145px"></div>
+      <div class="kpi-grid" id="analysisKpis"></div><div id="goalProgress"></div>
+      <p id="forecastNote" class="extra-note" style="margin:10px 0"></p>
+      <details class="extra-detail"><summary>채널별 수익 · 최근 6개월 추이</summary><div id="channelChart" class="extra-chart"></div><div id="monthChart" class="extra-chart"></div></details>
+      <details class="extra-detail"><summary>작업 효율 · 지급 예정</summary><div id="efficiencyStats" class="extra-chart"></div></details>
+      <details class="extra-detail"><summary>편의 기능 · 데이터 백업</summary><div class="extra-tools"><button class="btn btn-secondary" type="button" id="backupBtn">정산 데이터 백업</button><button class="btn btn-secondary" type="button" id="restoreBtn">백업 복원</button><input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></div><p class="extra-note">백업에는 정산 대장·단가·목표가 포함되며 개인정보(이름·계좌·주민번호)는 제외됩니다. 복원은 기존 대장을 교체합니다.</p></details>
+      </details></section>
+    <!-- 하단: 월별 정산 대장 & 입금 관리 -->
+    <section id="ledgerSection" class="card">
+      <div class="ledger-header">
         <div>
-          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
-            <i data-lucide="history" class="w-5 h-5 text-slate-500"></i>
-            월별 누적 정산 대장
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">저장해 둔 작업 내역을 월별·채널별로 집계하고 엑셀(CSV)로 내보낼 수 있습니다.</p>
+          <h2 class="card-title">3. 월별 정산 대장 &amp; 입금 상태 관리</h2>
+          <p class="brand-sub" style="margin-top: 2px;">상태 배지를 클릭하면 '입금 대기'와 '입금 완료'가 즉시 전환됩니다.</p>
         </div>
-
-        <!-- KPI 요약 칩 -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-          <div class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-            <span class="text-slate-400 mr-1.5">총 작업:</span>
-            <span id="statTotalTime" class="font-bold tabular-nums">0분 0초</span>
-            <span id="statTotalCount" class="text-slate-400 ml-1">(0건)</span>
-          </div>
-          <div class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-            <span class="text-slate-400 mr-1.5">세전:</span>
-            <span id="statTotalGross" class="font-bold tabular-nums">0원</span>
-          </div>
-          <div class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-500/30">
-            <span class="text-indigo-600 dark:text-indigo-300 mr-1.5 font-medium">실수령 합계:</span>
-            <span id="statTotalNet" class="font-extrabold text-indigo-700 dark:text-indigo-200 tabular-nums">0원</span>
-          </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="markFilteredPaid()">목록 일괄 입금완료</button>
+          <button type="button" class="btn btn-emerald" onclick="exportCSV()">엑셀(CSV) 내보내기</button>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="month" id="monthFilterInput" onchange="renderLogs()"
-              class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            <button type="button" id="allPeriodToggleBtn" onclick="toggleAllPeriod()"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              전체 기간
-            </button>
-            <select id="projectFilterSelect" onchange="renderLogs()"
-              class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="ALL">모든 채널</option>
-            </select>
-          </div>
-
-          <button type="button" onclick="exportToCSV()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 transition-colors">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-            <span>엑셀(CSV) 저장</span>
-          </button>
+      <!-- 월별 요약 KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">선택 기간 총 작업량</div>
+          <div id="kpiTotalTime" class="kpi-val mono tabular-nums">0분 0초 (0건)</div>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/70 dark:bg-slate-925/50">
-                <th class="py-3 px-4">날짜 / 채널</th>
-                <th class="py-3 px-3">작업 내역 / 분량</th>
-                <th class="py-3 px-3 text-right">세전 / 공제</th>
-                <th class="py-3 px-4 text-right">실수령액</th>
-                <th class="py-3 px-3 text-center w-20">관리</th>
-              </tr>
-            </thead>
-            <tbody id="logsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-              <!-- JS 렌더링 -->
-            </tbody>
-          </table>
+        <div class="kpi-card">
+          <div class="kpi-label">세전 총 합계</div>
+          <div id="kpiTotalGross" class="kpi-val mono tabular-nums">0원</div>
         </div>
-
-        <div id="emptyLogsState" class="hidden py-12 px-4 text-center">
-          <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">저장된 정산 내역이 없습니다.</p>
-          <p class="text-xs text-slate-400 mt-1">위 계산기에서 작업 목록을 담은 뒤 '월별 정산 대장에 저장'을 누르면 여기에 기록됩니다.</p>
+        <div class="kpi-card amber">
+          <div class="kpi-label">미입금 (입금 대기)</div>
+          <div id="kpiUnpaid" class="kpi-val mono tabular-nums">0원</div>
         </div>
+        <div class="kpi-card primary">
+          <div class="kpi-label">실수령 총 합계</div>
+          <div id="kpiTotalNet" class="kpi-val mono tabular-nums">0원</div>
+        </div>
+      </div>
+
+      <!-- 필터 툴바 -->
+      <div class="filter-toolbar"><input id="ledgerSearch" type="search" class="filter-ctrl" placeholder="영상명·채널 검색" aria-label="정산 기록 검색">
+        <div class="filter-group">
+          <input type="month" id="monthFilterInput" class="filter-ctrl" onchange="renderLogs()" />
+          <button type="button" id="allPeriodBtn" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="toggleAllPeriod()">전체 기간 보기</button>
+          <select id="projectFilterSelect" class="filter-ctrl" onchange="renderLogs()">
+            <option value="ALL">모든 채널</option>
+          </select>
+          <select id="statusFilterSelect" class="filter-ctrl" onchange="renderLogs()">
+            <option value="ALL">입금 상태 전체</option>
+            <option value="UNPAID">입금 대기만</option>
+            <option value="PAID">입금 완료만</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 내역 테이블 -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜 / 채널</th>
+              <th>작업물 / 분량</th>
+              <th class="text-right">세전 / 공제</th>
+              <th class="text-right">실수령액</th>
+              <th class="text-center">입금 상태</th>
+              <th class="text-center">관리</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyLogsState" class="empty-state hidden">
+        조건에 해당하는 정산 기록이 없습니다. 상단에서 [정산 대장에 기록] 버튼을 눌러 내역을 누적해보세요.
       </div>
     </section>
+
   </main>
 
-  <!-- 모달 1: 내 정산 정보 설정 (로컬 전용 보관) -->
-  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="user-check" class="w-4 h-4 text-indigo-500"></i>
-          <h2 class="text-base font-bold">내 정산 정보 설정</h2>
-        </div>
-        <button onclick="closeProfileModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- 모바일 하단 고정 퀵 바 -->
+  <div class="mobile-sticky-bar">
+    <div>
+      <div style="font-size: 10px; color: var(--text-muted);">현재 정산 실수령액</div>
+      <div id="mobileStickyNet" class="mono tabular-nums" style="font-size: 15px; font-weight: 900; color: var(--primary);">0원</div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn btn-secondary" onclick="addItemToBatch()">+ 담기</button>
+      <button type="button" class="btn btn-primary" onclick="copyInvoiceText()">정산서 복사</button>
+    </div>
+  </div>
+
+  <!-- 모달 1: 내 정산 정보 설정 -->
+  <div id="profileModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">내 정산 정보 설정 (브라우저 로컬 전용)</h3>
+        <button type="button" class="btn-del-sm" onclick="closeProfileModal()">✕</button>
       </div>
+      <form class="modal-body" onsubmit="saveProfileForm(event)">
+        <p style="font-size: 12px; color: var(--text-sub); background: var(--bg-surface-sub); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+          입력하신 개인정보는 외부 서버로 전송되지 않으며, 현재 기기의 브라우저(<span class="mono">localStorage</span>)에 저장됩니다. 암호화되지 않으므로 공용 기기에서는 민감정보 입력을 피하세요.
+        </p>
 
-      <form onsubmit="saveProfileForm(event)" class="p-5 space-y-4">
-        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
-          입력하신 개인정보는 외부 서버로 절대 전송되지 않으며, 오직 현재 사용 중인 기기의 브라우저(<code class="font-mono">localStorage</code>)에만 저장됩니다.
+        <div class="field-group">
+          <label class="field-label" for="profNameInput">성함</label>
+          <input type="text" id="profNameInput" class="input-ctrl" placeholder="박주원" required />
         </div>
 
-        <div>
-          <label for="profileNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">성함</label>
-          <input type="text" id="profileNameInput" placeholder="예: 홍길동"
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        <div class="field-group">
+          <label class="field-label" for="profRrnInput">주민등록번호 (3.3% 원천징수 신고용)</label>
+          <input type="text" id="profRrnInput" class="input-ctrl mono" placeholder="000000-0000000" />
         </div>
 
-        <div>
-          <label for="profileRrnInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">주민등록번호 (3.3% 원천징수 신고용)</label>
-          <input type="text" id="profileRrnInput" placeholder="000000-0000000" maxlength="14"
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        <div class="field-group">
+          <label class="field-label" for="profBankInput">계좌번호 (은행명 계좌번호 예금주)</label>
+          <input type="text" id="profBankInput" class="input-ctrl" placeholder="예: 카카오뱅크 3333-00-0000000 (박주원)" />
         </div>
 
-        <div>
-          <label for="profileBankInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">계좌번호 (은행 / 계좌 / 예금주)</label>
-          <input type="text" id="profileBankInput" placeholder="예: 카카오뱅크 3333-00-0000000 (홍길동)"
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        <div class="field-group">
+          <label class="field-label" for="profPaydayInput">기본 정기 정산일 (매월 N일)</label>
+          <input type="number" id="profPaydayInput" class="input-ctrl tabular-nums" min="1" max="31" value="10" />
         </div>
 
-        <div>
-          <label for="profileDefaultPaydayInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">기본 지급일 (매월 N일)</label>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500">매월</span>
-            <input type="number" id="profileDefaultPaydayInput" min="1" max="31" value="10"
-              class="w-20 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            <span class="text-xs text-slate-500">일 (요일 자동 계산)</span>
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">취소</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20">저장하기</button>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">취소</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 모달 2: 프로젝트/단가 프리셋 관리 -->
-  <div id="presetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-500"></i>
-          <h2 class="text-base font-bold">프로젝트 단가 및 기본 양식 관리</h2>
-        </div>
-        <button onclick="closePresetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- 모달 2: 단가 & 정산 주기 프리셋 관리 -->
+  <div id="presetModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePresetModal()">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-head">
+        <h3 class="modal-title">단가 프리셋 &amp; 정산 주기 연동 관리</h3>
+        <button type="button" class="btn-del-sm" onclick="closePresetModal()">✕</button>
       </div>
-
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-        <form onsubmit="addNewPreset(event)" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 space-y-3">
-          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">새 채널 / 프로젝트 추가</p>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input type="text" id="newPresetName" required placeholder="채널명"
-              class="sm:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            <input type="number" id="newPresetRate" required min="0" step="100" placeholder="분당 단가"
-              class="sm:col-span-3 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
-            <select id="newPresetTemplate" class="sm:col-span-3 px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-              <option value="machu">마추 양식</option>
-              <option value="taepung">강태풍 양식</option>
-              <option value="simple">일반/도일성</option>
+      <div class="modal-body">
+        <form onsubmit="addNewPreset(event)" class="sub-panel" style="margin-bottom: 4px;">
+          <div style="font-size: 12px; font-weight: 700;">새 채널 추가</div>
+          <div class="form-grid-2">
+            <input type="text" id="newPresetName" class="input-ctrl" placeholder="채널명 (예: 신규 채널)" required />
+            <input type="number" id="newPresetRate" class="input-ctrl tabular-nums" placeholder="분당 단가 (원)" min="0" step="100" required />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center;">
+            <select id="newPresetTemplate" class="input-ctrl">
+              <option value="machu">마추 상세형</option>
+              <option value="taepung">강태풍 요약형</option>
+              <option value="simple">일반/도일성형</option>
             </select>
-            <label class="sm:col-span-2 flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
-              <input type="checkbox" id="newPresetTax" checked class="rounded text-indigo-600" />
+            <select id="newPresetCycle" class="input-ctrl">
+              <option value="NEXT_10">익월 10일</option>
+              <option value="THIS_EOM">당월 말일</option>
+              <option value="NEXT_EOM">익월 말일</option>
+              <option value="SAME_DAY">작업 완료 당일</option>
+            </select>
+            <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0 6px;">
+              <input type="checkbox" id="newPresetTax" checked />
               <span>3.3%</span>
             </label>
           </div>
-          <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
-            + 프리셋 추가하기
-          </button>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">+ 채널 프리셋 추가</button>
         </form>
 
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">등록된 프리셋 목록</p>
-            <button type="button" onclick="resetDefaultPresets()" class="text-[11px] text-slate-400 hover:text-indigo-500 underline">기본값 복원</button>
-          </div>
-          <div id="presetManageList" class="space-y-2">
-            <!-- JS 렌더링 -->
-          </div>
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-sub);">등록된 채널 목록 (수정 시 즉시 반영)</span>
+          <button type="button" style="font-size: 11px; color: var(--rose); font-weight: 700;" onclick="resetDefaultPresets()">기본값 초기화</button>
         </div>
+
+        <div id="presetManageList" style="display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- 모달 3: 데이터 백업 / 복원 (JSON) -->
-  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
-          <h2 class="text-base font-bold">로컬 데이터 백업 및 복원</h2>
-        </div>
-        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          단가 프리셋, 정산 대장 내역, 내 정산 정보를 하나의 JSON 파일로 백업하거나 복원합니다.
-        </p>
-
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="downloadBackupJSON()" class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-850 transition-all">
-            <i data-lucide="download" class="w-5 h-5 text-indigo-500"></i>
-            <span class="text-xs font-semibold">백업 파일 다운로드</span>
-          </button>
-
-          <label class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-slate-50 dark:bg-slate-850 transition-all cursor-pointer">
-            <i data-lucide="upload" class="w-5 h-5 text-emerald-500"></i>
-            <span class="text-xs font-semibold">백업 파일 불러오기</span>
-            <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- 토스트 컨테이너 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
-    // ==========================================
-    // 1. 상태 및 기본 데이터 정의
-    // ==========================================
+    // ==========================================================================
+    // 1. 상수 및 상태 정의
+    // ==========================================================================
     const STORAGE_KEYS = {
-      PRESETS: 'my_pay_calc_presets_v2',
-      LOGS: 'my_pay_calc_logs_v2',
-      PROFILE: 'my_pay_calc_profile_v2',
-      THEME: 'my_pay_calc_theme_v2'
+      PRESETS: 'jw_paycalc_presets_v2',
+      LOGS: 'jw_paycalc_logs_v2',
+      PROFILE: 'jw_paycalc_profile_v2',
+      THEME: 'jw_paycalc_theme_v2'
     };
 
     const DEFAULT_PRESETS = [
-      { id: 'preset_machu_personal', name: '마추 개인', rate: 14000, applyTax: true, template: 'machu' },
-      { id: 'preset_machu_crew', name: '마추 크루', rate: 16000, applyTax: true, template: 'machu' },
-      { id: 'preset_kang_taepung', name: '강태풍', rate: 15000, applyTax: true, template: 'taepung' },
-      { id: 'preset_do_ilseong', name: '도일성', rate: 15000, applyTax: false, template: 'simple' }
+      { id: 'preset_machu_personal', name: '마추 개인', rate: 14000, applyTax: true, template: 'machu', payCycle: 'NEXT_10' },
+      { id: 'preset_machu_crew', name: '마추 크루', rate: 16000, applyTax: true, template: 'machu', payCycle: 'NEXT_10' },
+      { id: 'preset_kang_taepung', name: '강태풍', rate: 15000, applyTax: true, template: 'taepung', payCycle: 'NEXT_10' },
+      { id: 'preset_do_ilseong', name: '도일성', rate: 15000, applyTax: false, template: 'simple', payCycle: 'SAME_DAY' }
     ];
 
+    const PAY_CYCLE_LABELS = {
+      NEXT_10: '익월 10일',
+      THIS_EOM: '당월 말일',
+      NEXT_EOM: '익월 말일',
+      SAME_DAY: '작업 완료 당일'
+    };
+
     const DEFAULT_PROFILE = {
-      name: '',
+      name: '박주원',
       rrn: '',
-      bankAccount: '',
+      bankAccount: '카카오뱅크 3333-36-8907871 (박주원)',
       defaultPayday: 10
     };
 
     let presets = [];
     let logs = [];
     let userProfile = { ...DEFAULT_PROFILE };
-    let batchItems = []; // 현재 정산서에 담길 다중 작업 목록
+    let batchItems = [];
 
     let selectedPresetId = '';
     let isTaxApplied = true;
-    let currentTemplateStyle = 'machu'; // 'machu' | 'taepung' | 'simple'
+    let currentTemplateStyle = 'machu';
+    let currentPayCycle = 'NEXT_10';
     let showAllPeriods = false;
+    let deferredInstallPrompt = null;
 
-    // ==========================================
-    // 2. 초기화 및 로컬 스토리지 로드
-    // ==========================================
+    // ==========================================================================
+    // 2. 안전한 PWA 초기화 & 로컬 스토리지 로드
+    // ==========================================================================
+    function setupSafePWA() {
+      try {
+        const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M160 176h192M160 256h192M160 336h112" stroke="#6366f1" stroke-width="40" stroke-linecap="round"/><circle cx="344" cy="336" r="26" fill="#10b981"/></svg>';
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = iconUrl;
+
+        const manifestObj = {
+          name: '작업 페이 계산기 & 정산 대장',
+          short_name: '페이계산기',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#0b1120',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {
+        // 샌드박스/로컬 파일 환경에서 Blob URL 제한 시 조용히 무시
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.classList.remove('hidden');
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('브라우저 메뉴에서 [홈 화면에 추가]를 누르시면 앱처럼 사용 가능합니다.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        document.getElementById('pwaInstallBtn').classList.add('hidden');
+      }
+    }
+
     function initApp() {
+      setupSafePWA();
+
+      // 테마 복원
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
       if (savedTheme === 'light') {
         document.documentElement.classList.remove('dark');
+        updateThemeUI(false);
       } else {
         document.documentElement.classList.add('dark');
+        updateThemeUI(true);
       }
 
+      // 프리셋 로드
       try {
-        const storedPresets = localStorage.getItem(STORAGE_KEYS.PRESETS);
-        presets = storedPresets ? JSON.parse(storedPresets) : [...DEFAULT_PRESETS];
-        if (!storedPresets) savePresets();
+        const rawPresets = localStorage.getItem(STORAGE_KEYS.PRESETS);
+        presets = rawPresets ? JSON.parse(rawPresets) : [...DEFAULT_PRESETS];
+        if (!Array.isArray(presets) || presets.length === 0) presets = [...DEFAULT_PRESETS];
       } catch (e) {
         presets = [...DEFAULT_PRESETS];
       }
 
+      // 내 정산 정보 로드
       try {
-        const storedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-        logs = storedLogs ? JSON.parse(storedLogs) : [];
-      } catch (e) {
-        logs = [];
-      }
-
-      try {
-        const storedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
-        userProfile = storedProfile ? { ...DEFAULT_PROFILE, ...JSON.parse(storedProfile) } : { ...DEFAULT_PROFILE };
+        const rawProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        userProfile = rawProfile ? { ...DEFAULT_PROFILE, ...JSON.parse(rawProfile) } : { ...DEFAULT_PROFILE };
       } catch (e) {
         userProfile = { ...DEFAULT_PROFILE };
       }
 
-      // 오늘 날짜 및 기본 지급일(다음 도래하는 매월 N일) 세팅
+      // 정산 대장 로드
+      try {
+        const rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        logs = rawLogs ? JSON.parse(rawLogs) : [];
+        if (!Array.isArray(logs)) logs = [];
+      } catch (e) {
+        logs = [];
+      }
+
+      // 날짜 기본값 세팅
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -662,129 +1701,149 @@
       document.getElementById('workDateInput').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('monthFilterInput').value = `${yyyy}-${mm}`;
 
-      setDefaultPaydayDate();
-      checkMissingProfileBanner();
-
-      if (presets.length > 0) {
-        selectPreset(presets[0].id);
-      } else {
-        selectPreset('CUSTOM');
-      }
-
+      updateProfileHint();
+      updatePaydayReminder();
       renderPresetButtons();
-      renderBatchItems();
+      selectPreset(presets[0].id);
       updateProjectFilterOptions();
       renderLogs();
-      regenerateInvoiceText();
-      lucide.createIcons();
     }
 
+    // ==========================================================================
+    // 3. 단가 프리셋 & 정산 주기 연동
+    // ==========================================================================
     function savePresets() {
       localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presets));
     }
 
-    function saveLogs() {
-      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
-    }
-
-    function saveProfile() {
-      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
-    }
-
-    function setDefaultPaydayDate() {
-      const now = new Date();
-      const targetDay = Math.min(31, Math.max(1, parseInt(userProfile.defaultPayday, 10) || 10));
-      let year = now.getFullYear();
-      let month = now.getMonth();
-      if (now.getDate() > targetDay) {
-        month += 1;
-      }
-      const targetDate = new Date(year, month, targetDay);
-      const y = targetDate.getFullYear();
-      const m = String(targetDate.getMonth() + 1).padStart(2, '0');
-      const d = String(targetDate.getDate()).padStart(2, '0');
-      document.getElementById('paydayDateInput').value = `${y}-${m}-${d}`;
-    }
-
-    function checkMissingProfileBanner() {
-      const banner = document.getElementById('missingProfileBanner');
-      if (!userProfile.name || !userProfile.bankAccount) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    // ==========================================
-    // 3. 단가 프리셋 & 단일 항목 계산 로직
-    // ==========================================
     function renderPresetButtons() {
       const container = document.getElementById('presetButtonsContainer');
       container.innerHTML = '';
 
-      presets.forEach(preset => {
-        const isSelected = selectedPresetId === preset.id;
+      presets.forEach(p => {
+        const isActive = p.id === selectedPresetId;
+        const cycleLabel = PAY_CYCLE_LABELS[p.payCycle] || '익월 10일';
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectPreset(preset.id);
-        btn.className = `p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-1 ${
-          isSelected
-            ? 'bg-indigo-600/10 dark:bg-indigo-500/15 border-indigo-500 ring-1 ring-indigo-500/40'
-            : 'bg-slate-50/70 dark:bg-slate-850/60 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-        }`;
-
+        btn.className = `preset-btn ${isActive ? 'active' : ''}`;
+        btn.onclick = () => selectPreset(p.id);
         btn.innerHTML = `
-          <div class="flex items-center justify-between w-full">
-            <span class="font-bold text-xs sm:text-sm ${isSelected ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(preset.name)}</span>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-              preset.applyTax
-                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-            }">${preset.applyTax ? '3.3%' : '미공제'}</span>
+          <div class="preset-top">
+            <span class="preset-name">${escapeHtml(p.name)}</span>
+            <span class="tax-pill ${p.applyTax ? 'yes' : 'no'}">${p.applyTax ? '3.3%' : '미공제'}</span>
           </div>
-          <span class="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">분당 ${Number(preset.rate).toLocaleString()}원</span>
+          <div class="preset-bottom">
+            <span class="mono tabular-nums">분당 ${Number(p.rate).toLocaleString()}원</span>
+            <span class="preset-cycle">${cycleLabel}</span>
+          </div>
         `;
         container.appendChild(btn);
       });
-
-      const isCustom = selectedPresetId === 'CUSTOM';
-      const customBtn = document.createElement('button');
-      customBtn.type = 'button';
-      customBtn.onclick = () => selectPreset('CUSTOM');
-      customBtn.className = `p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-1 col-span-2 ${
-        isCustom
-          ? 'bg-indigo-600/10 dark:bg-indigo-500/15 border-indigo-500 ring-1 ring-indigo-500/40'
-          : 'bg-slate-50/70 dark:bg-slate-850/60 border-dashed border-slate-300 dark:border-slate-700 hover:border-slate-400'
-      }`;
-      customBtn.innerHTML = `
-        <div class="flex items-center justify-between w-full">
-          <span class="font-bold text-xs sm:text-sm ${isCustom ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300'}">직접 단가 입력</span>
-          <span class="text-[11px] text-slate-400">자유 설정</span>
-        </div>
-      `;
-      container.appendChild(customBtn);
     }
 
     function selectPreset(id) {
-      selectedPresetId = id;
-      const customNameWrapper = document.getElementById('customProjectNameWrapper');
+      const found = presets.find(p => p.id === id);
+      if (!found) return;
 
-      if (id === 'CUSTOM') {
-        customNameWrapper.classList.remove('hidden');
-      } else {
-        customNameWrapper.classList.add('hidden');
-        const found = presets.find(p => p.id === id);
-        if (found) {
-          document.getElementById('rateInput').value = found.rate;
-          isTaxApplied = found.applyTax;
-          if (found.template) {
-            setTemplateStyle(found.template, false);
-          }
-        }
+      selectedPresetId = found.id;
+      document.getElementById('rateInput').value = found.rate;
+      isTaxApplied = Boolean(found.applyTax);
+      updateTaxToggleUI();
+
+      if (found.template) {
+        setTemplateStyle(found.template, false);
       }
 
-      updateTaxToggleUI();
+      applyPayCycle(found.payCycle || 'NEXT_10');
       renderPresetButtons();
+      calculateSinglePreview();
+      regenerateInvoiceText();
+    }
+
+    function computePaydayFromCycle(cycle, baseDateStr) {
+      const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+      const y = base.getFullYear();
+      const m = base.getMonth();
+      let target;
+
+      if (cycle === 'SAME_DAY') {
+        target = base;
+      } else if (cycle === 'THIS_EOM') {
+        target = new Date(y, m + 1, 0);
+      } else if (cycle === 'NEXT_EOM') {
+        target = new Date(y, m + 2, 0);
+      } else {
+        const payDayNum = Math.min(31, Math.max(1, parseInt(userProfile.defaultPayday, 10) || 10));
+        target = new Date(y, m + 1, Math.min(payDayNum,new Date(y,m+2,0).getDate()));
+      }
+
+      const ty = target.getFullYear();
+      const tm = String(target.getMonth() + 1).padStart(2, '0');
+      const td = String(target.getDate()).padStart(2, '0');
+      return `${ty}-${tm}-${td}`;
+    }
+
+    function applyPayCycle(cycle) {
+      currentPayCycle = cycle || 'NEXT_10';
+      const workDateStr = document.getElementById('workDateInput').value;
+      document.getElementById('paydayDateInput').value = computePaydayFromCycle(currentPayCycle, workDateStr);
+      document.getElementById('activeCycleBadge').textContent = `${PAY_CYCLE_LABELS[currentPayCycle] || '익월 10일'} 자동 연동`;
+    }
+
+    function onWorkDateChanged() {
+      applyPayCycle(currentPayCycle);
+      regenerateInvoiceText();
+    }
+
+    // ==========================================================================
+    // 4. 정밀 분·초 비례 계산 & 다중 영상 정산 바구니
+    // ==========================================================================
+    function getSingleCalcData() {
+      const preset = presets.find(p => p.id === selectedPresetId);
+      const projectName = preset ? preset.name : '기타 작업';
+      const rate = Math.max(0, Number(document.getElementById('rateInput').value) || 0);
+      const title = document.getElementById('videoTitleInput').value.trim();
+      const mins = Math.max(0, Math.floor(Number(document.getElementById('minsInput').value) || 0));
+      const secs = Math.max(0, Math.floor(Number(document.getElementById('secsInput').value) || 0));
+
+      const totalSeconds = mins * 60 + secs;
+      const perSecRate = rate / 60;
+      const grossPay = Math.floor(perSecRate * totalSeconds);
+      const taxAmount = isTaxApplied ? Math.floor(grossPay * 0.033) : 0;
+      const netPay = grossPay - taxAmount;
+
+      return {
+        projectName,
+        rate,
+        perSecRate,
+        title,
+        mins,
+        secs,
+        totalSeconds,
+        grossPay,
+        taxAmount,
+        netPay
+      };
+    }
+
+    function calculateSinglePreview() {
+      const data = getSingleCalcData();
+      document.getElementById('perSecHint').textContent = `초당 ~${data.perSecRate.toFixed(2)}원`;
+      document.getElementById('totalSecsHint').textContent = `총 ${data.totalSeconds.toLocaleString()}초`;
+
+      document.getElementById('singleGrossDisplay').textContent = `${data.grossPay.toLocaleString()}원`;
+      document.getElementById('singleTaxLabel').textContent = isTaxApplied
+        ? '3.3% 원천징수 공제 (원 단위 절사)'
+        : '원천징수 미공제 (0%)';
+      document.getElementById('singleTaxDisplay').textContent = isTaxApplied
+        ? `-${data.taxAmount.toLocaleString()}원`
+        : '0원';
+      document.getElementById('singleNetDisplay').textContent = `${data.netPay.toLocaleString()}원`;
+
+      updateMobileStickyNet();
+    }
+
+    function onSingleInputChanged() {
       calculateSinglePreview();
       if (batchItems.length === 0) {
         regenerateInvoiceText();
@@ -795,414 +1854,324 @@
       isTaxApplied = !isTaxApplied;
       updateTaxToggleUI();
       calculateSinglePreview();
-      renderBatchItems();
+      renderBatchList();
       regenerateInvoiceText();
     }
 
     function updateTaxToggleUI() {
       const btn = document.getElementById('taxToggleBtn');
-      const label = document.getElementById('taxToggleLabel');
-      const badge = document.getElementById('taxToggleBadge');
-
+      const txt = document.getElementById('taxToggleText');
+      const st = document.getElementById('taxToggleState');
       if (isTaxApplied) {
-        btn.className = 'w-full py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-between transition-all bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300';
-        label.textContent = '3.3% 원천징수';
-        badge.textContent = '적용';
-        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-white';
+        btn.classList.add('active');
+        txt.textContent = '3.3% 공제 적용';
+        st.textContent = 'ON';
       } else {
-        btn.className = 'w-full py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-between transition-all bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
-        label.textContent = '세금 공제 안함';
-        badge.textContent = '미적용';
-        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500 text-white';
+        btn.classList.remove('active');
+        txt.textContent = '공제 안함 (전액 지급)';
+        st.textContent = 'OFF';
       }
-    }
-
-    function normalizeSecondsAndCalculate() {
-      const minInput = document.getElementById('minutesInput');
-      const secInput = document.getElementById('secondsInput');
-      let mins = Math.max(0, parseInt(minInput.value, 10) || 0);
-      let secs = Math.max(0, parseInt(secInput.value, 10) || 0);
-
-      if (secs >= 60) {
-        mins += Math.floor(secs / 60);
-        secs = secs % 60;
-        minInput.value = mins;
-        secInput.value = secs;
-      }
-      calculateSinglePreview();
     }
 
     function addDuration(addMins, addSecs) {
-      const minInput = document.getElementById('minutesInput');
-      const secInput = document.getElementById('secondsInput');
-      let mins = Math.max(0, parseInt(minInput.value, 10) || 0) + addMins;
-      let secs = Math.max(0, parseInt(secInput.value, 10) || 0) + addSecs;
+      let mins = Math.max(0, Math.floor(Number(document.getElementById('minsInput').value) || 0));
+      let secs = Math.max(0, Math.floor(Number(document.getElementById('secsInput').value) || 0));
+      let total = mins * 60 + secs + addMins * 60 + addSecs;
 
-      if (secs >= 60) {
-        mins += Math.floor(secs / 60);
-        secs = secs % 60;
-      }
-      minInput.value = mins;
-      secInput.value = secs;
-      calculateSinglePreview();
+      document.getElementById('minsInput').value = Math.floor(total / 60);
+      document.getElementById('secsInput').value = total % 60;
+      onSingleInputChanged();
     }
 
     function resetDuration() {
-      document.getElementById('minutesInput').value = 0;
-      document.getElementById('secondsInput').value = 0;
-      calculateSinglePreview();
+      document.getElementById('minsInput').value = 0;
+      document.getElementById('secsInput').value = 0;
+      onSingleInputChanged();
     }
 
-    function getCurrentInputItem() {
-      const rate = Math.max(0, parseFloat(document.getElementById('rateInput').value) || 0);
-      const mins = Math.max(0, parseInt(document.getElementById('minutesInput').value, 10) || 0);
-      const secs = Math.max(0, parseInt(document.getElementById('secondsInput').value, 10) || 0);
-      const totalSeconds = mins * 60 + secs;
-
-      // 초당 단가 및 금액 계산 (정확한 비례 계산: Math.floor((rate / 60) * totalSeconds))
-      const perSecondExact = rate / 60;
-      const grossPay = Math.floor(perSecondExact * totalSeconds);
-
-      let projectName = '직접 입력';
-      if (selectedPresetId === 'CUSTOM') {
-        projectName = document.getElementById('customProjectNameInput').value.trim() || '직접 입력';
-      } else {
-        const found = presets.find(p => p.id === selectedPresetId);
-        if (found) projectName = found.name;
-      }
-
-      const rawTitle = document.getElementById('videoTitleInput').value.trim();
-      const title = rawTitle || `${projectName} 편집본`;
-
-      return {
-        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        projectName,
-        title,
-        rate,
-        perSecondExact,
-        mins,
-        secs,
-        totalSeconds,
-        grossPay
-      };
-    }
-
-    function calculateSinglePreview() {
-      const item = getCurrentInputItem();
-      const perSecStr = Number.isInteger(item.perSecondExact)
-        ? `${item.perSecondExact.toLocaleString()}원`
-        : `~${item.perSecondExact.toFixed(2)}원`;
-
-      document.getElementById('perSecHint').textContent = `(초당 ${perSecStr})`;
-      document.getElementById('singlePreviewDuration').textContent = `${item.mins}분 ${item.secs}초 (${item.totalSeconds}초)`;
-      document.getElementById('singlePreviewUnit').textContent = `초당 ${perSecStr}`;
-      document.getElementById('singlePreviewGross').textContent = `${item.grossPay.toLocaleString()}원`;
-
-      const singleTax = isTaxApplied ? Math.floor(item.grossPay * 0.033) : 0;
-      const singleNet = item.grossPay - singleTax;
-      document.getElementById('singlePreviewNetHint').textContent = isTaxApplied
-        ? `(3.3% 후 ${singleNet.toLocaleString()}원)`
-        : '(비과세)';
-
-      // 바구니가 비어있으면 현재 입력 중인 항목 기준으로 실시간 양식 미리보기 갱신
-      if (batchItems.length === 0) {
-        regenerateInvoiceText();
-      }
-    }
-
-    // ==========================================
-    // 4. 다중 작업 목록(Batch) 관리 & 합산
-    // ==========================================
     function addItemToBatch() {
-      const item = getCurrentInputItem();
-      if (item.totalSeconds === 0) {
-        showToast('분 또는 초 단위의 영상 길이를 입력해주세요.', 'error');
+      const data = getSingleCalcData();
+      if (data.totalSeconds <= 0) {
+        showToast('분 또는 초를 1초 이상 입력해 주세요.', 'error');
         return;
       }
 
-      batchItems.push(item);
+      batchItems.push({
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        projectName: data.projectName,
+        title: data.title || `${data.projectName} 작업물 #${batchItems.length + 1}`,
+        rate: data.rate,
+        perSecRate: data.perSecRate,
+        mins: data.mins,
+        secs: data.secs,
+        totalSeconds: data.totalSeconds,
+        grossPay: data.grossPay,
+        workSeconds: extraElapsed()
+      });
+      extraResetTimer();
+
       document.getElementById('videoTitleInput').value = '';
-      renderBatchItems();
+      document.getElementById('minsInput').value = 0;
+      document.getElementById('secsInput').value = 0;
+
+      calculateSinglePreview();
+      renderBatchList();
       regenerateInvoiceText();
-      showToast(`'${item.title}' (${item.grossPay.toLocaleString()}원) 목록에 추가됨`);
+      showToast('정산서에 영상 항목이 담겼습니다.');
     }
 
     function removeBatchItem(id) {
-      batchItems = batchItems.filter(it => it.id !== id);
-      renderBatchItems();
+      batchItems = batchItems.filter(item => item.id !== id);
+      renderBatchList();
       regenerateInvoiceText();
     }
 
-    function clearBatchItems() {
+    function clearBatch() {
+      if (batchItems.length && !confirm("바구니를 비울까요?")) return;
       batchItems = [];
-      renderBatchItems();
+      renderBatchList();
       regenerateInvoiceText();
+      showToast('정산서 바구니를 비웠습니다.');
     }
 
-    function getBatchSummary() {
-      // 바구니에 담긴 항목이 있으면 바구니 기준, 비어있으면 현재 입력창의 1건 기준
-      const activeItems = batchItems.length > 0 ? batchItems : [getCurrentInputItem()];
-      const totalGross = activeItems.reduce((acc, cur) => acc + cur.grossPay, 0);
-      const totalSeconds = activeItems.reduce((acc, cur) => acc + cur.totalSeconds, 0);
+    function renderBatchList() {
+      extraStore("batch",batchItems); extraStore("batchContext",{preset:selectedPresetId,tax:isTaxApplied,template:currentTemplateStyle,cycle:currentPayCycle});
+      const container = document.getElementById('batchContainer');
+      const clearBtn = document.getElementById('clearBatchBtn');
+      const listEl = document.getElementById('batchList');
+
+      if (batchItems.length === 0) {
+        container.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        updateMobileStickyNet();
+        return;
+      }
+
+      container.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+      document.getElementById('batchCountBadge').textContent = batchItems.length;
+
+      listEl.innerHTML = '';
+      batchItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'basket-item';
+        div.innerHTML = `
+          <div class="basket-item-info">
+            <div class="basket-item-title">${escapeHtml(item.title)}</div>
+            <div class="basket-item-meta mono">${escapeHtml(item.projectName)} · ${item.mins}분 ${item.secs}초 (${item.totalSeconds}초) · 분당 ${item.rate.toLocaleString()}원</div>
+          </div>
+          <div class="basket-item-right">
+            <span class="basket-item-price mono tabular-nums">${item.grossPay.toLocaleString()}원</span>
+            <button type="button" class="btn-del-sm" onclick="removeBatchItem('${item.id}')" title="삭제">✕</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+
+      updateMobileStickyNet();
+    }
+
+    function getEffectiveSummary() {
+      let items = [];
+      if (batchItems.length > 0) {
+        items = [...batchItems];
+      } else {
+        const single = getSingleCalcData();
+        items = [{
+          projectName: single.projectName,
+          title: single.title || `${single.projectName} 작업물`,
+          rate: single.rate,
+          perSecRate: single.perSecRate,
+          mins: single.mins,
+          secs: single.secs,
+          totalSeconds: single.totalSeconds,
+          grossPay: single.grossPay,
+          workSeconds: extraElapsed()
+        }];
+      }
+
+      const totalSeconds = items.reduce((acc, cur) => acc + cur.totalSeconds, 0);
+      const totalGross = items.reduce((acc, cur) => acc + cur.grossPay, 0);
       const taxAmount = isTaxApplied ? Math.floor(totalGross * 0.033) : 0;
       const netPay = totalGross - taxAmount;
 
-      return {
-        items: activeItems,
-        isFromBatch: batchItems.length > 0,
-        totalSeconds,
-        totalGross,
-        taxAmount,
-        netPay
-      };
+      return { items, totalSeconds, totalGross, taxAmount, netPay };
     }
 
-    function renderBatchItems() {
-      const container = document.getElementById('batchItemsContainer');
-      const badge = document.getElementById('batchCountBadge');
-      badge.textContent = batchItems.length;
-
-      container.innerHTML = '';
-
-      if (batchItems.length === 0) {
-        container.innerHTML = `
-          <div class="p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
-            여러 영상을 합산하려면 위에서 <strong>'목록에 담기'</strong>를 누르세요.<br/>
-            (담지 않으면 현재 입력 중인 1건으로 정산서가 생성됩니다)
-          </div>
-        `;
-      } else {
-        batchItems.forEach((item, idx) => {
-          const el = document.createElement('div');
-          el.className = 'p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs';
-          el.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(item.projectName)}</span>
-                <span class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.title)}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 font-mono mt-0.5">
-                ${item.mins}분 ${item.secs}초 (${item.totalSeconds}초) · 분당 ${item.rate.toLocaleString()}원
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">${item.grossPay.toLocaleString()}원</span>
-              <button type="button" onclick="removeBatchItem('${item.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="제외">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          `;
-          container.appendChild(el);
-        });
-      }
-
-      const summary = getBatchSummary();
-      document.getElementById('batchTotalGross').textContent = `${summary.totalGross.toLocaleString()}원`;
-      document.getElementById('batchTaxLabel').textContent = isTaxApplied ? '3.3% 공제액' : '원천징수 (미적용)';
-      document.getElementById('batchTotalTax').textContent = isTaxApplied ? `-${summary.taxAmount.toLocaleString()}원` : '0원';
-      document.getElementById('batchTotalNet').textContent = `${summary.netPay.toLocaleString()}원`;
-
-      lucide.createIcons();
+    function updateMobileStickyNet() {
+      const summary = getEffectiveSummary();
+      const el = document.getElementById('mobileStickyNet');
+      if (el) el.textContent = `${summary.netPay.toLocaleString()}원`;
     }
 
-    // ==========================================
-    // 5. 클라이언트 맞춤형 정산서 양식 생성기
-    // ==========================================
-    function setTemplateStyle(style, shouldRegenerate = true) {
+    // ==========================================================================
+    // 5. 클라이언트별 맞춤 정산서 자동 생성 및 원클릭 복사
+    // ==========================================================================
+    function setTemplateStyle(style, triggerRegen = true) {
       currentTemplateStyle = style;
-
-      const tabs = {
-        machu: document.getElementById('tabTemplateMachu'),
-        taepung: document.getElementById('tabTemplateTaepung'),
-        simple: document.getElementById('tabTemplateSimple')
-      };
-
-      Object.entries(tabs).forEach(([key, btn]) => {
-        if (key === style) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
-        }
+      ['machu', 'taepung', 'simple'].forEach(key => {
+        const btn = document.getElementById('tplBtn_' + key);
+        if (btn) btn.classList.toggle('active', key === style);
       });
 
-      const taepungWrap = document.getElementById('taepungFormatToggleWrap');
-      if (style === 'taepung') {
-        taepungWrap.classList.remove('hidden');
-        taepungWrap.classList.add('inline-flex');
-      } else {
-        taepungWrap.classList.add('hidden');
-        taepungWrap.classList.remove('inline-flex');
+      const taepungWrap = document.getElementById('taepungModeWrap');
+      if (taepungWrap) {
+        if (style === 'taepung') taepungWrap.classList.remove('hidden');
+        else taepungWrap.classList.add('hidden');
       }
 
-      if (shouldRegenerate) {
-        regenerateInvoiceText();
-      }
+      if (triggerRegen) regenerateInvoiceText();
     }
 
     function formatKoreanPayday(dateStr) {
-      if (!dateStr) return '';
-      const parts = dateStr.split('-').map(Number);
-      if (parts.length !== 3) return dateStr;
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (!dateStr) return '미정';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
       const days = ['일', '월', '화', '수', '목', '금', '토'];
-      const month = d.getMonth() + 1;
-      const day = d.getDate();
-      const dayName = days[d.getDay()];
-      return `${month}/${day} (${dayName})`;
+      return `${d.getMonth() + 1}/${d.getDate()} (${days[d.getDay()]})`;
     }
 
-    function regenerateInvoiceText(notify = false) {
-      const summary = getBatchSummary();
-      const paydayStr = document.getElementById('paydayDateInput').value;
-      const formattedPayday = formatKoreanPayday(paydayStr);
-      document.getElementById('paydayFormattedBadge').textContent = formattedPayday ? `→ ${formattedPayday}` : '';
+    function regenerateInvoiceText() {
+      const summary = getEffectiveSummary();
+      const paydayFormatted = formatKoreanPayday(document.getElementById('paydayDateInput').value);
 
-      const includeAccount = document.getElementById('includeAccountInfoCheck').checked;
-      const isTaepungCompact = document.getElementById('taepungCompactCheck').checked;
+      const pName = (userProfile.name || '').trim() || '박주원';
+      const pRrn = (userProfile.rrn || '').trim() || '(상단 [내 정산 정보]에서 주민등록번호 입력)';
+      const pBank = (userProfile.bankAccount || '').trim() || '(상단 [내 정산 정보]에서 계좌번호 입력)';
 
-      const nameVal = userProfile.name || '(성함 미입력)';
-      const rrnVal = userProfile.rrn || '(주민등록번호 미입력)';
-      const bankVal = userProfile.bankAccount || '(계좌번호 미입력)';
-
-      let output = '';
+      let text = '';
 
       if (currentTemplateStyle === 'machu') {
-        // 양식 A: 마추 전용 상세 정산 내역 + 정산 정보
         const lines = ['[작업비 정산 내역]'];
-
         summary.items.forEach(item => {
-          const perSecText = Number.isInteger(item.perSecondExact)
-            ? `${item.perSecondExact.toLocaleString()}원`
-            : `~${item.perSecondExact.toFixed(2)}원`;
+          const secRateStr = (item.rate / 60).toFixed(2);
           lines.push(`${item.title} (${item.mins}분 ${item.secs}초 / ${item.totalSeconds}초): ${item.grossPay.toLocaleString()}원`);
-          lines.push(`(초당 ${perSecText} × ${item.totalSeconds}초)`);
+          lines.push(`(초당 ~${secRateStr}원 × ${item.totalSeconds}초)`);
         });
-
         lines.push(`세전 총금액: ${summary.totalGross.toLocaleString()}원`);
         if (isTaxApplied) {
           lines.push(`3.3% 공제액: -${summary.taxAmount.toLocaleString()}원`);
         }
         lines.push(`최종 지급 받을 금액: ${summary.netPay.toLocaleString()}원`);
+        lines.push('');
+        lines.push('[정산 정보]');
+        lines.push(`성함: ${pName}`);
+        lines.push(`주민등록번호: ${pRrn}`);
+        lines.push(`계좌번호: ${pBank}`);
+        lines.push(`지급일: ${paydayFormatted}`);
+        text = lines.join('\n');
 
-        if (includeAccount) {
-          lines.push('');
-          lines.push('[정산 정보]');
-          lines.push(`성함: ${nameVal}`);
-          lines.push(`주민등록번호: ${rrnVal}`);
-          lines.push(`계좌번호: ${bankVal}`);
-          if (formattedPayday) {
-            lines.push(`지급일: ${formattedPayday}`);
-          }
-        }
-
-        output = lines.join('\n');
       } else if (currentTemplateStyle === 'taepung') {
-        // 양식 B: 강태풍 전용 (작업물 / 분량 / 금액)
-        const lines = [];
-        if (isTaepungCompact) {
-          // 한 줄 요약형
-          summary.items.forEach(item => {
-            lines.push(`작업물: ${item.title} / 분량: ${item.mins}분 ${item.secs}초 / 금액: ${item.grossPay.toLocaleString()}원`);
+        const isCompact = document.getElementById('taepungCompactChk')?.checked;
+        if (isCompact) {
+          const lines = summary.items.map(item => {
+            const itemTax = isTaxApplied ? Math.floor(item.grossPay * 0.033) : 0;
+            const itemNet = item.grossPay - itemTax;
+            return `작업물: ${item.title} / 분량: ${item.mins}분 ${item.secs}초 / 금액: ${item.grossPay.toLocaleString()}원${isTaxApplied ? ` (실수령 ${itemNet.toLocaleString()}원)` : ''}`;
           });
+          if (summary.items.length > 1) {
+            lines.push(`합계: 세전 ${summary.totalGross.toLocaleString()}원 / 최종 실수령 ${summary.netPay.toLocaleString()}원 (지급예정일: ${paydayFormatted})`);
+          }
+          text = lines.join('\n');
         } else {
-          // 깔끔 블록형
+          const lines = ['[작업 정산 내역]'];
           summary.items.forEach((item, idx) => {
-            if (idx > 0) lines.push('');
-            lines.push(`작업물: ${item.title}`);
-            lines.push(`분량: ${item.mins}분 ${item.secs}초`);
+            if (summary.items.length > 1) lines.push(`#${idx + 1}`);
+            lines.push(`작업하신 작업물: ${item.title}`);
+            lines.push(`분량: ${item.mins}분 ${item.secs}초 (${item.totalSeconds}초)`);
             lines.push(`금액: ${item.grossPay.toLocaleString()}원`);
+            if (summary.items.length > 1) lines.push('');
           });
-        }
-
-        if (summary.items.length > 1 || isTaxApplied) {
-          lines.push('');
-          lines.push(`세전 합계: ${summary.totalGross.toLocaleString()}원`);
-          if (isTaxApplied) {
-            lines.push(`3.3% 공제 후 실수령액: ${summary.netPay.toLocaleString()}원`);
+          if (summary.items.length > 1) {
+            lines.push(`세전 총금액: ${summary.totalGross.toLocaleString()}원`);
           }
-        }
-
-        if (includeAccount) {
-          lines.push('');
-          lines.push(`성함: ${nameVal}`);
           if (isTaxApplied) {
-            lines.push(`주민등록번호: ${rrnVal}`);
+            lines.push(`3.3% 공제액: -${summary.taxAmount.toLocaleString()}원`);
           }
-          lines.push(`계좌번호: ${bankVal}`);
+          lines.push(`최종 정산 금액: ${summary.netPay.toLocaleString()}원`);
+          lines.push(`지급 예정일: ${paydayFormatted}`);
+          text = lines.join('\n');
         }
 
-        output = lines.join('\n');
       } else {
-        // 양식 C: 일반 / 도일성 전용 심플형
+        // 일반 / 도일성 심플형
         const lines = ['[작업 내역 및 정산 안내]'];
         summary.items.forEach(item => {
           lines.push(`- ${item.title} (${item.mins}분 ${item.secs}초) : ${item.grossPay.toLocaleString()}원`);
         });
-        lines.push('');
         if (isTaxApplied) {
-          lines.push(`총 금액(세전): ${summary.totalGross.toLocaleString()}원`);
-          lines.push(`실수령액(3.3% 공제): ${summary.netPay.toLocaleString()}원`);
-        } else {
-          lines.push(`총 정산 금액: ${summary.netPay.toLocaleString()}원`);
+          lines.push(`3.3% 공제: -${summary.taxAmount.toLocaleString()}원`);
         }
-
-        if (includeAccount) {
-          lines.push('');
-          lines.push(`입금 계좌: ${bankVal}`);
-        }
-
-        output = lines.join('\n');
+        lines.push(`총 정산 금액: ${summary.netPay.toLocaleString()}원`);
+        lines.push(`입금 계좌: ${pBank}`);
+        text = lines.join('\n');
       }
 
-      document.getElementById('invoicePreviewTextarea').value = output;
-      if (notify) {
-        showToast('정산서 양식이 최신 계산 내용으로 새로고침되었습니다.');
-      }
+      document.getElementById('invoiceTextarea').value = text;
+      updateMobileStickyNet();
     }
 
     function copyInvoiceText() {
-      const textarea = document.getElementById('invoicePreviewTextarea');
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
-      document.execCommand('copy');
-
-      const btn = document.getElementById('copyInvoiceBtn');
-      const originalHtml = btn.innerHTML;
-      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>복사 완료!</span>`;
-      btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
-      btn.classList.add('bg-emerald-600');
-      lucide.createIcons();
-
-      showToast('정산서 내용이 클립보드에 복사되었습니다.');
-
-      setTimeout(() => {
-        btn.innerHTML = originalHtml;
-        btn.classList.remove('bg-emerald-600');
-        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
-        lucide.createIcons();
-      }, 1800);
-    }
-
-    // ==========================================
-    // 6. 월별 정산 대장 저장 & 조회 & CSV 내보내기
-    // ==========================================
-    function saveBatchToHistory() {
-      const summary = getBatchSummary();
-      if (summary.totalSeconds === 0) {
-        showToast('저장할 작업 시간(분/초)이 없습니다.', 'error');
+      const textarea = document.getElementById('invoiceTextarea');
+      const content = textarea.value;
+      if (!content.trim()) {
+        showToast('복사할 정산서 내용이 없습니다.', 'error');
         return;
       }
 
-      const dateVal = document.getElementById('workDateInput').value || new Date().toISOString().slice(0, 10);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(content)
+          .then(() => showToast('정산서 양식이 클립보드에 복사되었습니다!'))
+          .catch(() => fallbackCopy(textarea));
+      } else {
+        fallbackCopy(textarea);
+      }
+    }
 
-      // 각 항목을 개별 레코드로 저장하되 동일한 tax 비율 적용
-      summary.items.forEach(item => {
-        const itemTax = isTaxApplied ? Math.floor(item.grossPay * 0.033) : 0;
+    function fallbackCopy(textarea) {
+      try {
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        if (ok) showToast('정산서 양식이 클립보드에 복사되었습니다!');
+        else showToast('복사에 실패했습니다. 텍스트를 길게 눌러 복사해주세요.', 'error');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해주세요.', 'error');
+      }
+    }
+
+    // ==========================================================================
+    // 6. 월별 정산 대장 저장, 입금 상태 토글, 10일 리마인더, CSV 내보내기
+    // ==========================================================================
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+    }
+
+    function saveToLedger() {
+      const summary = getEffectiveSummary();
+      if (summary.totalSeconds <= 0) {
+        showToast('기록할 작업 분량(분/초)이 없습니다.', 'error');
+        return;
+      }
+
+      const workDate = document.getElementById('workDateInput').value || new Date().toISOString().slice(0, 10);
+      const expectedPayday = document.getElementById('paydayDateInput').value || '';
+      const status = document.getElementById('initialStatusSelect').value || 'UNPAID';
+
+      const signature = JSON.stringify([workDate,expectedPayday,status,isTaxApplied,summary.items.map(i=>[i.projectName,i.title,i.rate,i.totalSeconds])]);
+      if (signature === extraRead('lastSave', '') && !confirm('직전에 동일한 정산 내역을 저장했습니다. 다시 기록할까요?')) return;
+      let allocatedTax = 0;
+      summary.items.forEach((item, index) => {
+        const itemTax = index === summary.items.length - 1 ? summary.taxAmount - allocatedTax : (isTaxApplied ? Math.floor(item.grossPay * 0.033) : 0);
+        allocatedTax += itemTax;
         const itemNet = item.grossPay - itemTax;
 
         logs.unshift({
-          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          date: dateVal,
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: workDate,
+          expectedPayday,
+          paymentStatus: status,
           projectName: item.projectName,
           title: item.title,
           rate: item.rate,
@@ -1212,499 +2181,546 @@
           grossPay: item.grossPay,
           applyTax: isTaxApplied,
           taxAmount: itemTax,
-          netPay: itemNet
+          netPay: itemNet,
+          workSeconds: Number(item.workSeconds) || 0
         });
       });
 
       logs.sort((a, b) => b.date.localeCompare(a.date));
       saveLogs();
+      extraStore("lastSave",signature);
+      if (!batchItems.length) extraResetTimer();
 
       if (!showAllPeriods) {
-        document.getElementById('monthFilterInput').value = dateVal.slice(0, 7);
+        document.getElementById('monthFilterInput').value = workDate.slice(0, 7);
       }
 
+      updatePaydayReminder();
       updateProjectFilterOptions();
       renderLogs();
-      showToast(`${summary.items.length}건의 작업 내역이 월별 대장에 저장되었습니다.`);
+      showToast(`${summary.items.length}건이 월별 정산 대장에 기록되었습니다.`);
     }
 
-    function loadLogIntoBatch(id) {
+    function toggleLogStatus(id) {
+      const item = logs.find(l => l.id === id);
+      if (!item) return;
+      item.paymentStatus = item.paymentStatus === 'PAID' ? 'UNPAID' : 'PAID';
+      saveLogs();
+      updatePaydayReminder();
+      renderLogs();
+      showToast(item.paymentStatus === 'PAID' ? '입금 완료로 변경되었습니다.' : '입금 대기로 변경되었습니다.');
+    }
+
+    function markFilteredPaid() {
+      const filtered = getFilteredLogs();
+      const targets = filtered.filter(l => l.paymentStatus !== 'PAID');
+      if (targets.length === 0) {
+        showToast('현재 목록에 입금 대기 중인 내역이 없습니다.', 'error');
+        return;
+      }
+      targets.forEach(t => { t.paymentStatus = 'PAID'; });
+      saveLogs();
+      updatePaydayReminder();
+      renderLogs();
+      showToast(`${targets.length}건이 일괄 입금 완료 처리되었습니다.`);
+    }
+
+    function deleteLog(id) {
+      if (!confirm("이 정산 기록을 삭제할까요?")) return;
+      logs = logs.filter(l => l.id !== id);
+      saveLogs();
+      updatePaydayReminder();
+      updateProjectFilterOptions();
+      renderLogs();
+      showToast('정산 대장에서 항목이 삭제되었습니다.');
+    }
+
+    function reloadLogToBatch(id) {
       const found = logs.find(l => l.id === id);
       if (!found) return;
-
       batchItems.push({
         id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         projectName: found.projectName,
-        title: found.title || found.memo || found.projectName,
+        title: found.title,
         rate: found.rate,
-        perSecondExact: found.rate / 60,
+        perSecRate: found.rate / 60,
         mins: found.mins,
         secs: found.secs,
         totalSeconds: found.totalSeconds,
-        grossPay: found.grossPay
+        grossPay: found.grossPay,
+        workSeconds: Number(found.workSeconds) || 0
       });
-
-      renderBatchItems();
+      renderBatchList();
       regenerateInvoiceText();
-      showToast(`'${found.title || found.projectName}' 항목을 현재 정산 묶음에 불러왔습니다.`);
-    }
-
-    function deleteLogEntry(id) {
-      logs = logs.filter(item => item.id !== id);
-      saveLogs();
-      updateProjectFilterOptions();
-      renderLogs();
-      showToast('정산 대장 항목이 삭제되었습니다.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`'${found.title}' 항목을 정산서에 다시 담았습니다.`);
     }
 
     function toggleAllPeriod() {
       showAllPeriods = !showAllPeriods;
-      const btn = document.getElementById('allPeriodToggleBtn');
+      const btn = document.getElementById('allPeriodBtn');
       const monthInput = document.getElementById('monthFilterInput');
-
       if (showAllPeriods) {
-        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-indigo-500 bg-indigo-600 text-white transition-colors';
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-secondary');
         monthInput.disabled = true;
-        monthInput.classList.add('opacity-40');
       } else {
-        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
         monthInput.disabled = false;
-        monthInput.classList.remove('opacity-40');
       }
       renderLogs();
     }
 
     function updateProjectFilterOptions() {
       const select = document.getElementById('projectFilterSelect');
-      const currentVal = select.value;
-      const namesSet = new Set(presets.map(p => p.name));
-      logs.forEach(l => namesSet.add(l.projectName));
+      const prev = select.value;
+      const names = new Set(presets.map(p => p.name));
+      logs.forEach(l => { if (l.projectName) names.add(l.projectName); });
 
       select.innerHTML = '<option value="ALL">모든 채널</option>';
-      namesSet.forEach(name => {
+      names.forEach(name => {
         const opt = document.createElement('option');
         opt.value = name;
         opt.textContent = name;
         select.appendChild(opt);
       });
-
-      select.value = [...namesSet].includes(currentVal) ? currentVal : 'ALL';
+      if ([...names].includes(prev)) select.value = prev;
     }
 
     function getFilteredLogs() {
-      const selectedMonth = document.getElementById('monthFilterInput').value;
-      const selectedProject = document.getElementById('projectFilterSelect').value;
+      const mFilter = document.getElementById('monthFilterInput').value;
+      const pFilter = document.getElementById('projectFilterSelect').value;
+      const sFilter = document.getElementById('statusFilterSelect').value;
 
-      return logs.filter(item => {
-        const matchMonth = showAllPeriods || !selectedMonth || item.date.startsWith(selectedMonth);
-        const matchProject = selectedProject === 'ALL' || item.projectName === selectedProject;
-        return matchMonth && matchProject;
+      return logs.filter(l => {
+        const okMonth = showAllPeriods || !mFilter || (l.date && l.date.startsWith(mFilter));
+        const okProj = pFilter === 'ALL' || l.projectName === pFilter;
+        const st = l.paymentStatus === 'PAID' ? 'PAID' : 'UNPAID';
+        const okStatus = sFilter === 'ALL' || st === sFilter;
+        return okMonth && okProj && okStatus && (!document.getElementById("ledgerSearch").value.trim() || ((l.title || "")+" "+(l.projectName || "")).toLowerCase().includes(document.getElementById("ledgerSearch").value.trim().toLowerCase()));
       });
     }
 
     function renderLogs() {
+      extraAnalytics();
       const filtered = getFilteredLogs();
       const tbody = document.getElementById('logsTableBody');
-      const emptyState = document.getElementById('emptyLogsState');
+      const emptyEl = document.getElementById('emptyLogsState');
 
       let totalSecs = 0;
       let totalGross = 0;
       let totalNet = 0;
+      let unpaidTotal = 0;
 
-      filtered.forEach(item => {
-        totalSecs += item.totalSeconds || 0;
-        totalGross += item.grossPay || 0;
-        totalNet += item.netPay || 0;
+      filtered.forEach(l => {
+        totalSecs += l.totalSeconds || 0;
+        totalGross += l.grossPay || 0;
+        totalNet += l.netPay || 0;
+        if (l.paymentStatus !== 'PAID') {
+          unpaidTotal += l.netPay || 0;
+        }
       });
 
-      const sumMins = Math.floor(totalSecs / 60);
-      const sumRemSecs = totalSecs % 60;
-      document.getElementById('statTotalTime').textContent = `${sumMins.toLocaleString()}분 ${sumRemSecs}초`;
-      document.getElementById('statTotalCount').textContent = `(${filtered.length}건)`;
-      document.getElementById('statTotalGross').textContent = `${totalGross.toLocaleString()}원`;
-      document.getElementById('statTotalNet').textContent = `${totalNet.toLocaleString()}원`;
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      document.getElementById('kpiTotalTime').textContent = `${mins.toLocaleString()}분 ${secs}초 (${filtered.length}건)`;
+      document.getElementById('kpiTotalGross').textContent = `${totalGross.toLocaleString()}원`;
+      document.getElementById('kpiUnpaid').textContent = `${unpaidTotal.toLocaleString()}원`;
+      document.getElementById('kpiTotalNet').textContent = `${totalNet.toLocaleString()}원`;
 
       tbody.innerHTML = '';
-
       if (filtered.length === 0) {
-        emptyState.classList.remove('hidden');
+        emptyEl.classList.remove('hidden');
         return;
       }
-      emptyState.classList.add('hidden');
+      emptyEl.classList.add('hidden');
 
-      filtered.forEach(item => {
-        const displayTitle = item.title || item.memo || '-';
+      filtered.forEach(l => {
+        const isPaid = l.paymentStatus === 'PAID';
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-850/50 transition-colors';
-
         tr.innerHTML = `
-          <td class="py-3 px-4 align-top">
-            <div class="text-xs text-slate-400 font-mono">${escapeHtml(item.date)}</div>
-            <div class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm mt-0.5">
-              ${escapeHtml(item.projectName)}
+          <td>
+            <div class="mono" style="font-size: 11px; color: var(--text-muted);">${escapeHtml(l.date)}</div>
+            <div style="font-weight: 800; margin-top: 2px;">${escapeHtml(l.projectName)}</div>
+            ${l.expectedPayday ? `<div style="font-size: 11px; color: var(--text-muted);">지급예정 ${escapeHtml(l.expectedPayday.slice(5))}</div>` : ''}
+          </td>
+          <td>
+            <div style="font-weight: 700;">${escapeHtml(l.title || '-')}</div>
+            <div class="mono tabular-nums" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+              ${l.mins}분 ${l.secs}초 (${l.totalSeconds}초) · 분당 ${Number(l.rate).toLocaleString()}원
+              ${l.workSeconds ? `<div>실제 작업 ${extraDuration(l.workSeconds)}</div>` : ""}
             </div>
           </td>
-          <td class="py-3 px-3 align-top">
-            <div class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200">${escapeHtml(displayTitle)}</div>
-            <div class="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
-              ${item.mins}분 ${item.secs}초 (${item.totalSeconds}초) · 분당 ${item.rate.toLocaleString()}원
+          <td class="text-right mono tabular-nums">
+            <div style="font-size: 12px;">${Number(l.grossPay).toLocaleString()}원</div>
+            <div style="font-size: 11px; color: ${l.applyTax ? 'var(--rose)' : 'var(--text-muted)'};">
+              ${l.applyTax ? `-${Number(l.taxAmount).toLocaleString()}원` : '미공제'}
             </div>
           </td>
-          <td class="py-3 px-3 align-top text-right font-mono tabular-nums">
-            <div class="text-xs text-slate-600 dark:text-slate-300">${item.grossPay.toLocaleString()}원</div>
-            <div class="text-[11px] ${item.applyTax ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400'}">
-              ${item.applyTax ? `-${item.taxAmount.toLocaleString()}원` : '미공제'}
-            </div>
+          <td class="text-right mono tabular-nums" style="font-weight: 800; color: ${isPaid ? 'var(--emerald)' : 'var(--primary)'};">
+            ${Number(l.netPay).toLocaleString()}원
           </td>
-          <td class="py-3 px-4 align-top text-right font-mono tabular-nums">
-            <span class="font-extrabold text-sm text-indigo-600 dark:text-indigo-300">${item.netPay.toLocaleString()}원</span>
+          <td class="text-center">
+            <button type="button" class="status-badge ${isPaid ? 'paid' : 'unpaid'}" onclick="toggleLogStatus('${l.id}')" title="클릭하여 상태 전환">
+              <span class="status-dot"></span>
+              <span>${isPaid ? '입금 완료' : '입금 대기'}</span>
+            </button>
           </td>
-          <td class="py-3 px-3 align-middle text-center">
-            <div class="inline-flex items-center gap-1">
-              <button type="button" onclick="loadLogIntoBatch('${item.id}')"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-500/10 transition-colors" title="정산서에 다시 담기">
-                <i data-lucide="corner-up-left" class="w-4 h-4"></i>
-              </button>
-              <button type="button" onclick="deleteLogEntry('${item.id}')"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="삭제">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
+          <td class="text-center">
+            <button type="button" class="btn-del-sm" onclick="reloadLogToBatch('${l.id}')" title="정산서에 다시 담기">↩</button>
+            <button type="button" class="btn-del-sm" onclick="deleteLog('${l.id}')" title="삭제">✕</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
-
-      lucide.createIcons();
     }
 
-    function exportToCSV() {
+    function updatePaydayReminder() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetDay = Math.min(31, Math.max(1, parseInt(userProfile.defaultPayday, 10) || 10));
+
+      let nextPayday = new Date(today.getFullYear(), today.getMonth(), targetDay);
+      if (today.getDate() > targetDay) {
+        nextPayday = new Date(today.getFullYear(), today.getMonth() + 1, targetDay);
+      }
+
+      const diffDays = Math.round((nextPayday - today) / (1000 * 60 * 60 * 24));
+      const badgeEl = document.getElementById('reminderDdayBadge');
+      const titleEl = document.getElementById('reminderTitle');
+      const descEl = document.getElementById('reminderDesc');
+
+      const unpaidLogs = logs.filter(l => l.paymentStatus !== 'PAID');
+      const unpaidSum = unpaidLogs.reduce((acc, cur) => acc + (cur.netPay || 0), 0);
+
+      document.getElementById('bannerUnpaidTotal').textContent = `${unpaidSum.toLocaleString()}원 (${unpaidLogs.length}건)`;
+
+      if (diffDays === 0) {
+        badgeEl.textContent = 'D-DAY';
+        badgeEl.classList.add('is-today');
+        titleEl.textContent = `오늘은 매월 ${targetDay}일 정기 정산일입니다!`;
+        descEl.textContent = unpaidLogs.length > 0
+          ? `입금 대기 중인 ${unpaidLogs.length}건(${unpaidSum.toLocaleString()}원)의 입금 내역을 확인해 주세요.`
+          : '모든 정산 건이 입금 완료 처리되었습니다.';
+      } else {
+        badgeEl.textContent = `D-${diffDays}`;
+        badgeEl.classList.remove('is-today');
+        titleEl.textContent = `다음 정기 정산일(${nextPayday.getMonth() + 1}/${targetDay})까지 ${diffDays}일 남았습니다.`;
+        descEl.textContent = unpaidLogs.length > 0
+          ? `현재 입금 대기 ${unpaidLogs.length}건(${unpaidSum.toLocaleString()}원)이 정산 대장에 등록되어 있습니다.`
+          : '현재 미수금 없이 깔끔한 상태입니다.';
+      }
+    }
+
+    function scrollToUnpaid() {
+      document.getElementById('statusFilterSelect').value = 'UNPAID';
+      if (!showAllPeriods) toggleAllPeriod();
+      else renderLogs();
+      document.getElementById('ledgerSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function exportCSV() {
       const filtered = getFilteredLogs();
       if (filtered.length === 0) {
-        showToast('내보낼 정산 내역이 없습니다.', 'error');
+        showToast('내보낼 정산 기록이 없습니다.', 'error');
         return;
       }
 
-      const headers = ['날짜', '채널명', '작업물제목', '분당단가(원)', '분', '초', '총초', '세전금액(원)', '원천징수', '공제세액(원)', '실수령액(원)'];
-      const rows = filtered.map(item => [
-        item.date,
-        `"${(item.projectName || '').replace(/"/g, '""')}"`,
-        `"${(item.title || item.memo || '').replace(/"/g, '""')}"`,
-        item.rate,
-        item.mins,
-        item.secs,
-        item.totalSeconds,
-        item.grossPay,
-        item.applyTax ? 'Y(3.3%)' : 'N',
-        item.taxAmount,
-        item.netPay
+      const headers = ['날짜', '채널', '작업물제목', '분당단가', '분', '초', '총초', '세전금액', '공제여부', '공제액', '실수령액', '입금상태', '지급예정일', '실제작업시간(초)'];
+      const rows = filtered.map(l => [
+        l.date,
+        `"${(l.projectName || '').replace(/"/g, '""')}"`,
+        `"${(l.title || '').replace(/"/g, '""')}"`,
+        l.rate,
+        l.mins,
+        l.secs,
+        l.totalSeconds,
+        l.grossPay,
+        l.applyTax ? '3.3%' : '미공제',
+        l.taxAmount,
+        l.netPay,
+        l.paymentStatus === 'PAID' ? '입금완료' : '입금대기',
+        l.expectedPayday || '',
+        Number(l.workSeconds)||0
       ]);
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-
-      const periodLabel = showAllPeriods ? '전체기간' : (document.getElementById('monthFilterInput').value || '정산내역');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `작업페이정산_${periodLabel}.csv`;
+      a.download = `정산대장_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      showToast(`CSV 파일(${filtered.length}건)이 저장되었습니다.`);
+      showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
     }
 
-    // ==========================================
-    // 7. 모달 관리 (내 정산 정보, 프리셋, 백업)
-    // ==========================================
+    // ==========================================================================
+    // 7. 모달 관리 (내 정산 정보 / 프리셋 편집)
+    // ==========================================================================
     function openProfileModal() {
-      document.getElementById('profileNameInput').value = userProfile.name || '';
-      document.getElementById('profileRrnInput').value = userProfile.rrn || '';
-      document.getElementById('profileBankInput').value = userProfile.bankAccount || '';
-      document.getElementById('profileDefaultPaydayInput').value = userProfile.defaultPayday || 10;
-
-      const modal = document.getElementById('profileModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
+      document.getElementById('profNameInput').value = userProfile.name || '박주원';
+      document.getElementById('profRrnInput').value = userProfile.rrn || '';
+      document.getElementById('profBankInput').value = userProfile.bankAccount || '';
+      document.getElementById('profPaydayInput').value = userProfile.defaultPayday || 10;
+      document.getElementById('profileModal').classList.remove('hidden');
     }
 
     function closeProfileModal() {
-      const modal = document.getElementById('profileModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('profileModal').classList.add('hidden');
     }
 
     function saveProfileForm(e) {
       e.preventDefault();
       userProfile = {
-        name: document.getElementById('profileNameInput').value.trim(),
-        rrn: document.getElementById('profileRrnInput').value.trim(),
-        bankAccount: document.getElementById('profileBankInput').value.trim(),
-        defaultPayday: Math.min(31, Math.max(1, parseInt(document.getElementById('profileDefaultPaydayInput').value, 10) || 10))
+        name: document.getElementById('profNameInput').value.trim() || '박주원',
+        rrn: document.getElementById('profRrnInput').value.trim(),
+        bankAccount: document.getElementById('profBankInput').value.trim(),
+        defaultPayday: Math.min(31, Math.max(1, parseInt(document.getElementById('profPaydayInput').value, 10) || 10))
       };
-      saveProfile();
-      setDefaultPaydayDate();
-      checkMissingProfileBanner();
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(userProfile));
+      updateProfileHint();
+      applyPayCycle(currentPayCycle);
+      updatePaydayReminder();
       regenerateInvoiceText();
       closeProfileModal();
-      showToast('내 정산 정보가 브라우저에 안전하게 저장되었습니다.');
+      showToast('내 정산 정보가 로컬 브라우저에 저장되었습니다.');
+    }
+
+    function updateProfileHint() {
+      const hint = document.getElementById('profileStatusHint');
+      if (!userProfile.rrn || !userProfile.bankAccount) {
+        hint.textContent = '주민번호/계좌 미입력 (클릭하여 설정) →';
+        hint.style.color = 'var(--amber)';
+      } else {
+        hint.textContent = `${userProfile.name}님 정산 정보 연동됨 ✓`;
+        hint.style.color = 'var(--emerald)';
+      }
     }
 
     function openPresetModal() {
       renderPresetManageList();
-      const modal = document.getElementById('presetModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
+      document.getElementById('presetModal').classList.remove('hidden');
     }
 
     function closePresetModal() {
-      const modal = document.getElementById('presetModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('presetModal').classList.add('hidden');
     }
 
     function renderPresetManageList() {
       const list = document.getElementById('presetManageList');
       list.innerHTML = '';
 
-      presets.forEach((preset, idx) => {
+      presets.forEach((p, idx) => {
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-925 flex flex-wrap sm:flex-nowrap items-center gap-2';
+        row.className = 'preset-manage-row';
         row.innerHTML = `
-          <input type="text" value="${escapeHtml(preset.name)}"
-            onchange="updatePresetField(${idx}, 'name', this.value)"
-            class="flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
-          <div class="relative w-24">
-            <input type="number" step="100" value="${preset.rate}"
-              onchange="updatePresetField(${idx}, 'rate', Number(this.value))"
-              class="w-full pl-2 pr-5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono tabular-nums" />
-            <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">원</span>
-          </div>
-          <select onchange="updatePresetField(${idx}, 'template', this.value)"
-            class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-            <option value="machu" ${preset.template === 'machu' ? 'selected' : ''}>마추 양식</option>
-            <option value="taepung" ${preset.template === 'taepung' ? 'selected' : ''}>강태풍 양식</option>
-            <option value="simple" ${preset.template === 'simple' ? 'selected' : ''}>일반/도일성</option>
+          <input type="text" class="input-ctrl" style="padding: 6px 8px; font-size: 12px;" value="${escapeHtml(p.name)}" onchange="updatePresetField(${idx}, 'name', this.value)" />
+          <input type="number" class="input-ctrl tabular-nums" style="padding: 6px 8px; font-size: 12px;" step="100" value="${p.rate}" onchange="updatePresetField(${idx}, 'rate', Number(this.value))" />
+          <select class="input-ctrl" style="padding: 6px; font-size: 12px;" onchange="updatePresetField(${idx}, 'template', this.value)">
+            <option value="machu" ${p.template === 'machu' ? 'selected' : ''}>마추 상세형</option>
+            <option value="taepung" ${p.template === 'taepung' ? 'selected' : ''}>강태풍 요약형</option>
+            <option value="simple" ${p.template === 'simple' ? 'selected' : ''}>일반/도일성</option>
           </select>
-          <label class="flex items-center gap-1 text-xs cursor-pointer select-none px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-            <input type="checkbox" ${preset.applyTax ? 'checked' : ''}
-              onchange="updatePresetField(${idx}, 'applyTax', this.checked)"
-              class="rounded text-indigo-600" />
+          <select class="input-ctrl" style="padding: 6px; font-size: 12px;" onchange="updatePresetField(${idx}, 'payCycle', this.value)">
+            <option value="NEXT_10" ${p.payCycle === 'NEXT_10' ? 'selected' : ''}>익월 10일</option>
+            <option value="THIS_EOM" ${p.payCycle === 'THIS_EOM' ? 'selected' : ''}>당월 말일</option>
+            <option value="NEXT_EOM" ${p.payCycle === 'NEXT_EOM' ? 'selected' : ''}>익월 말일</option>
+            <option value="SAME_DAY" ${p.payCycle === 'SAME_DAY' ? 'selected' : ''}>작업 당일</option>
+          </select>
+          <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            <input type="checkbox" ${p.applyTax ? 'checked' : ''} onchange="updatePresetField(${idx}, 'applyTax', this.checked)" />
             <span>3.3%</span>
           </label>
-          <button type="button" onclick="deletePreset(${idx})"
-            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="삭제">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
+          <button type="button" class="btn-del-sm" onclick="deletePreset(${idx})" title="삭제">✕</button>
         `;
         list.appendChild(row);
       });
-      lucide.createIcons();
+    }
+
+    function updatePresetField(idx, field, val) {
+      if (!presets[idx]) return;
+      presets[idx][field] = val;
+      savePresets();
+      renderPresetButtons();
+      if (presets[idx].id === selectedPresetId) {
+        selectPreset(presets[idx].id);
+      }
+      updateProjectFilterOptions();
     }
 
     function addNewPreset(e) {
       e.preventDefault();
-      const nameEl = document.getElementById('newPresetName');
-      const rateEl = document.getElementById('newPresetRate');
-      const tplEl = document.getElementById('newPresetTemplate');
-      const taxEl = document.getElementById('newPresetTax');
-
-      const name = nameEl.value.trim();
-      const rate = Math.max(0, parseInt(rateEl.value, 10) || 0);
-      const template = tplEl.value;
-      const applyTax = taxEl.checked;
+      const name = document.getElementById('newPresetName').value.trim();
+      const rate = Math.max(0, Number(document.getElementById('newPresetRate').value) || 0);
+      const template = document.getElementById('newPresetTemplate').value;
+      const payCycle = document.getElementById('newPresetCycle').value;
+      const applyTax = document.getElementById('newPresetTax').checked;
 
       if (!name) return;
 
-      const newPreset = {
+      const created = {
         id: 'preset_' + Date.now(),
         name,
         rate,
         template,
+        payCycle,
         applyTax
       };
 
-      presets.push(newPreset);
+      presets.push(created);
       savePresets();
-      nameEl.value = '';
-      rateEl.value = '';
-      taxEl.checked = true;
+      document.getElementById('newPresetName').value = '';
+      document.getElementById('newPresetRate').value = '';
 
       renderPresetManageList();
       renderPresetButtons();
+      selectPreset(created.id);
       updateProjectFilterOptions();
-      selectPreset(newPreset.id);
-      showToast(`'${name}' 프리셋이 추가되었습니다.`);
+      showToast(`'${name}' 채널 프리셋이 추가되었습니다.`);
     }
 
-    function updatePresetField(index, field, value) {
-      if (!presets[index]) return;
-      if (field === 'name' && !value.trim()) return;
-      presets[index][field] = value;
-      savePresets();
-
-      if (selectedPresetId === presets[index].id) {
-        selectPreset(presets[index].id);
-      } else {
-        renderPresetButtons();
+    function deletePreset(idx) {
+      if (presets.length <= 1) {
+        showToast('최소 1개의 프리셋은 유지해야 합니다.', 'error');
+        return;
       }
-      updateProjectFilterOptions();
-    }
-
-    function deletePreset(index) {
-      const removed = presets[index];
-      presets.splice(index, 1);
+      const removed = presets.splice(idx, 1)[0];
       savePresets();
-
-      if (selectedPresetId === removed.id) {
-        if (presets.length > 0) selectPreset(presets[0].id);
-        else selectPreset('CUSTOM');
-      }
       renderPresetManageList();
       renderPresetButtons();
+      if (removed && removed.id === selectedPresetId) {
+        selectPreset(presets[0].id);
+      }
       updateProjectFilterOptions();
-      showToast(`'${removed.name}' 프리셋이 삭제되었습니다.`);
+      showToast('프리셋이 삭제되었습니다.');
     }
 
     function resetDefaultPresets() {
-      presets = [...DEFAULT_PRESETS];
+      presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
       savePresets();
-      selectPreset(presets[0].id);
       renderPresetManageList();
       renderPresetButtons();
+      selectPreset(presets[0].id);
       updateProjectFilterOptions();
-      showToast('기본 채널 프리셋으로 복원되었습니다.');
+      showToast('기본 단가 프리셋으로 초기화되었습니다.');
     }
 
-    function openBackupModal() {
-      const modal = document.getElementById('backupModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeBackupModal() {
-      const modal = document.getElementById('backupModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function downloadBackupJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        presets,
-        logs,
-        userProfile
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `페이계산기_백업_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('백업 파일(JSON)이 저장되었습니다.');
-    }
-
-    function restoreBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.presets)) {
-            presets = parsed.presets;
-            savePresets();
-          }
-          if (Array.isArray(parsed.logs)) {
-            logs = parsed.logs;
-            saveLogs();
-          }
-          if (parsed.userProfile && typeof parsed.userProfile === 'object') {
-            userProfile = { ...DEFAULT_PROFILE, ...parsed.userProfile };
-            saveProfile();
-          }
-          if (presets.length > 0) selectPreset(presets[0].id);
-          renderPresetButtons();
-          updateProjectFilterOptions();
-          renderLogs();
-          checkMissingProfileBanner();
-          regenerateInvoiceText();
-          closeBackupModal();
-          showToast('백업 데이터가 복원되었습니다.');
-        } catch (err) {
-          showToast('올바르지 않은 백업 파일 형식입니다.', 'error');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
-    // 8. 테마 및 유틸리티
-    // ==========================================
+    // ==========================================================================
+    // 8. 테마 전환 & 유틸리티
+    // ==========================================================================
     function toggleTheme() {
-      const htmlEl = document.documentElement;
-      const isDark = htmlEl.classList.toggle('dark');
+      const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const isError = type === 'error';
-
-      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${
-        isError
-          ? 'bg-rose-950/90 text-rose-100 border-rose-800'
-          : 'bg-slate-900/95 text-white border-slate-700'
-      }`;
-
-      toast.innerHTML = `
-        <i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${isError ? 'text-rose-400' : 'text-emerald-400'} shrink-0"></i>
-        <span>${escapeHtml(message)}</span>
-      `;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 2600);
+    function updateThemeUI(isDark) {
+      const iconEl = document.getElementById('themeIconText');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#f1f5f9');
     }
 
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeProfileModal();
-        closePresetModal();
-        closeBackupModal();
-      }
-    });
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = `toast-msg ${type === 'error' ? 'error' : ''}`;
+      div.textContent = message;
+      container.appendChild(div);
 
-    window.onload = initApp;
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2400);
+    }
+
+
+    // 독립 확장: 기존 v2 저장 키는 변경하지 않음
+    const extraPrefix = 'jw_paycalc_extra_v1_';
+    function extraRead(k,f){try{const v=localStorage.getItem(extraPrefix+k);return v===null?f:JSON.parse(v)}catch(e){return f}}
+    function extraStore(k,v){try{localStorage.setItem(extraPrefix+k,JSON.stringify(v))}catch(e){showToast('추가 기능 저장 실패: 브라우저 저장 공간을 확인하세요.','error')}}
+    const ex = id=>document.getElementById(id);
+    let extraTimer=extraRead('timer',{seconds:0,started:0});
+    function extraElapsed(){return Math.max(0,Math.floor((Number(extraTimer.seconds)||0)+(extraTimer.started?Math.max(0,Date.now()-extraTimer.started)/1000:0)))}
+    function extraDuration(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/3600)+'시간 '+Math.floor(n%3600/60)+'분 '+n%60+'초'}
+    function extraTick(){const n=extraElapsed();ex('workClock').textContent=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':');ex('timerMini').textContent=(extraTimer.started?' · 기록 중 ':' · ')+ex('workClock').textContent;ex('timerToggle').textContent=extraTimer.started?'일시정지':n?'재개':'시작'}
+    function extraResetTimer(){extraTimer={seconds:0,started:0};extraStore('timer',extraTimer);ex('workHours').value=0;ex('workMinutes').value=0;extraTick()}
+    function extraMonth(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+    function extraMoney(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
+    function extraSum(a,key='netPay'){return a.reduce((s,l)=>s+(Number(l[key])||0),0)}
+    function extraBars(el,entries){const max=Math.max(1,...entries.map(x=>x[1]));el.innerHTML=entries.length?entries.map(([name,val])=>`<div><div class="extra-row"><span>${escapeHtml(name)}</span><strong>${extraMoney(val)}</strong></div><div class="extra-track"><div class="extra-fill" style="width:${Math.max(0,val/max*100)}%"></div></div></div>`).join(''):'<p class="extra-note">기록이 없습니다.</p>'}
+    function extraAnalytics(){
+      const month=ex('analysisMonth').value||extraMonth();const now=new Date();const current=extraMonth(now);const [y,m]=month.split('-').map(Number);const days=new Date(y,m,0).getDate();
+      const list=logs.filter(l=>String(l.date).slice(0,7)===month && (month!==current||l.date<=current+'-'+String(now.getDate()).padStart(2,'0')));const net=extraSum(list);const paid=extraSum(list.filter(l=>l.paymentStatus==='PAID'));const timed=list.filter(l=>Number(l.workSeconds)>0);const seconds=extraSum(timed,'workSeconds');const hourly=seconds?extraSum(timed)*3600/seconds:0;
+      const prediction=month===current&&list.length?net/now.getDate()*days:null;
+      const cards=[['작업월 실수령 합계',extraMoney(net)],['입금 완료 / 해당 작업월',extraMoney(paid)],['월말 예상 실수령',prediction===null?'—':extraMoney(prediction)],['기록된 작업 실질 시급',seconds?extraMoney(hourly):'—']];
+      ex('analysisKpis').innerHTML=cards.map(([label,val])=>`<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-val mono">${val}</div></div>`).join('');
+      const goal=Math.max(0,Number(ex('monthlyGoal').value)||0);const pct=goal?net/goal*100:0;ex('goalProgress').innerHTML=goal?`<div class="extra-row"><span>목표 달성 ${pct.toFixed(1)}%</span><strong>남은 금액 ${extraMoney(Math.max(0,goal-net))}</strong></div><div class="extra-track"><div class="extra-fill" style="width:${Math.min(100,pct)}%"></div></div>`:'';
+      ex('forecastNote').textContent=month!==current?'예측은 이번 달에만 제공됩니다.':!list.length?'이번 달 완료 기록이 쌓이면 예측이 표시됩니다.':`예측 기준: ${now.getDate()}일간 누적 실수령 ÷ ${now.getDate()}일 × ${days}일. 휴일 포함 달력일 기준이며 실제 입금액 예측이 아닙니다.${now.getDate()<7?' 월초에는 오차가 클 수 있습니다.':''}`;
+      const channels=new Map();list.forEach(l=>channels.set(l.projectName||'기타',(channels.get(l.projectName||'기타')||0)+(Number(l.netPay)||0)));extraBars(ex('channelChart'),[...channels].sort((a,b)=>b[1]-a[1]));
+      const trend=[];for(let i=5;i>=0;i--){const key=extraMonth(new Date(y,m-1-i,1));trend.push([key,extraSum(logs.filter(l=>String(l.date).slice(0,7)===key))])}extraBars(ex('monthChart'),trend);
+      const unpaid=logs.filter(l=>l.paymentStatus!=='PAID');const due=unpaid.filter(l=>String(l.expectedPayday||'').startsWith(month));const today=current+'-'+String(now.getDate()).padStart(2,'0');const overdue=unpaid.filter(l=>l.expectedPayday&&l.expectedPayday<today);
+      ex('efficiencyStats').innerHTML=[['실제 작업 시간',extraDuration(seconds)],['시간 기록된 작업',`${timed.length} / ${list.length}건`],['해당 월 지급 예정 미입금',extraMoney(extraSum(due))],['전체 지급일 경과 미입금',extraMoney(extraSum(overdue))]].map(([a,b])=>`<div class="extra-row"><span>${a}</span><strong>${b}</strong></div>`).join('');
+    }
+    function extraDownload(obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='paycalc-backup-'+extraMonth()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+    function extraInit(){
+      ex('analysisMonth').value=extraMonth();ex('monthlyGoal').value=extraRead('goal','');
+      ex('analysisMonth').addEventListener('change',extraAnalytics);ex('monthlyGoal').addEventListener('input',()=>{extraStore('goal',ex('monthlyGoal').value);extraAnalytics()});ex('ledgerSearch').addEventListener('input',renderLogs);
+      ex('timerToggle').onclick=()=>{extraTimer=extraTimer.started?{seconds:extraElapsed(),started:0}:{seconds:extraElapsed(),started:Date.now()};extraStore('timer',extraTimer);extraTick()};
+      ex('timerReset').onclick=()=>{if(!extraElapsed()||confirm('실제 작업 시간을 초기화할까요?'))extraResetTimer()};
+      ex('timerManual').onclick=()=>{const h=Number(ex('workHours').value),m=Number(ex('workMinutes').value);if(!Number.isFinite(h+m)||h<0||m<0)return showToast('0 이상의 시간을 입력하세요.','error');if(extraTimer.started&&!confirm('타이머를 중지하고 수동 시간으로 교체할까요?'))return;extraTimer={seconds:Math.floor(h*3600+m*60),started:0};extraStore('timer',extraTimer);extraTick()};
+      const savedBatch=extraRead('batch',[]);if(Array.isArray(savedBatch)&&savedBatch.length){batchItems=savedBatch;const ctx=extraRead("batchContext",{});if(presets.some(p=>p.id===ctx.preset))selectPreset(ctx.preset);if(typeof ctx.tax==="boolean"){isTaxApplied=ctx.tax;updateTaxToggleUI();calculateSinglePreview()}if(ctx.template)setTemplateStyle(ctx.template,false);if(ctx.cycle)applyPayCycle(ctx.cycle);renderBatchList();regenerateInvoiceText()}
+      ex('backupBtn').onclick=()=>extraDownload({format:'jw-paycalc-backup-1',logs,presets,goal:extraRead('goal','')});
+      ex('restoreBtn').onclick=()=>ex('restoreFile').click();
+      ex('restoreFile').onchange=async()=>{try{const file=ex('restoreFile').files[0];if(!file)return;const b=JSON.parse(await file.text());const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+$/.test(x);const nums=(o,ks)=>ks.every(k=>typeof o[k]==='number'&&Number.isFinite(o[k])&&o[k]>=0);if(b.format!=='jw-paycalc-backup-1'||!Array.isArray(b.logs)||!Array.isArray(b.presets)||!b.presets.length||!b.logs.every(l=>l&&validId(l.id)&&typeof l.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&typeof l.title==='string'&&typeof l.projectName==='string'&&nums(l,['rate','mins','secs','totalSeconds','grossPay','taxAmount','netPay'])&&(!l.expectedPayday||typeof l.expectedPayday==='string'))||!b.presets.every(p=>p&&validId(p.id)&&typeof p.name==='string'&&nums(p,['rate'])&&['machu','taepung','simple'].includes(p.template)&&Object.hasOwn(PAY_CYCLE_LABELS,p.payCycle)))throw Error('invalid');if(!confirm('현재 정산 대장과 단가를 백업 파일로 교체할까요?'))return;logs=b.logs;presets=b.presets;saveLogs();savePresets();extraStore('goal',String(Math.max(0,Number(b.goal)||0)));ex('monthlyGoal').value=extraRead('goal','');renderPresetButtons();selectPreset(presets[0].id);updateProjectFilterOptions();updatePaydayReminder();renderLogs();showToast('백업 복원 완료')}catch(e){showToast('백업 복원 실패: 파일 형식을 확인하세요.','error')}finally{ex('restoreFile').value=''}};
+      extraTick();setInterval(extraTick,500);extraAnalytics();
+    }
+    // 초기화 실행
+    window.addEventListener('DOMContentLoaded', () => { initApp(); extraInit(); });
   </script>
+
+<dialog id="payGuide" aria-labelledby="payGuideTitle">
+ <div class="guide-head"><div><strong id="payGuideTitle">사용 가이드</strong><div class="brand-sub" id="payGuideCount"></div></div><button type="button" class="btn btn-secondary" id="payGuideClose" aria-label="가이드 닫기">닫기 ✕</button></div>
+ <div class="guide-body"><div class="guide-progress"><div id="payGuideProgress"></div></div><label for="payGuideIndex" class="field-label">원하는 기능 바로 보기</label><select id="payGuideIndex" class="input-ctrl"></select><h2 id="payGuideStepTitle" style="font-size:18px"></h2><div id="payGuideText"></div><div class="guide-example" id="payGuideExample"></div></div>
+ <div class="guide-foot"><button type="button" class="btn btn-secondary" id="payGuidePrev">이전</button><button type="button" class="btn btn-secondary" id="payGuideJump">해당 기능으로 이동</button><button type="button" class="btn btn-primary" id="payGuideNext">다음</button></div>
+</dialog>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const steps = [
+ ['시작하기 · 전체 흐름','<p>처음 한 번만 설정하고, 이후에는 작업마다 같은 순서로 기록하면 됩니다.</p><ol><li>내 정산 정보와 채널 단가를 설정합니다.</li><li>영상 분량과 실제 작업 시간을 입력합니다.</li><li>정산서를 복사하고 대장에 기록합니다.</li><li>입금 상태와 수익 분석을 확인합니다.</li></ol>','가이드는 실제 데이터를 변경하지 않습니다. 언제든 상단 사용 가이드 버튼으로 다시 열 수 있습니다.','presetButtonsContainer'],
+ ['내 정산 정보 · 채널 설정','<ol><li>상단 [내 정산 정보]에서 정산서에 필요한 정보를 입력합니다.</li><li>[단가·주기 설정]에서 채널별 분당 단가, 원천징수, 양식, 지급 주기를 설정합니다.</li><li>계산기에서 채널을 선택하면 설정값이 반영됩니다.</li></ol>','개인정보는 브라우저에 평문으로 저장됩니다. 공용 기기에서는 민감한 정보를 입력하지 않는 것이 좋습니다.','profileModal'],
+ ['영상 분량 · 페이 계산','<ol><li>채널을 선택하고 영상 제목을 입력합니다.</li><li>완성 영상의 분과 초를 입력합니다.</li><li>3.3% 공제 여부와 예상 실수령액을 확인합니다.</li></ol>','예: 분당 14,000원 × 영상 10분 = 세전 140,000원. 3.3% 적용 시 135,380원.','videoTitleInput'],
+ ['실제 작업 시간 · 타이머','<ol><li>[실제 작업 시간 기록]을 펼치고 편집을 시작할 때 [시작]을 누릅니다.</li><li>휴식할 때 일시정지하고 작업할 때 재개합니다.</li><li>이미 작업을 마쳤다면 시간과 분을 입력하고 [수동 시간 적용]을 누릅니다.</li><li>영상 담기 또는 대장 기록 전에 시간을 확인합니다.</li></ol>','영상 10분과 편집 4시간은 별개입니다. 영상 담기 시 시간이 해당 영상에 저장되고 타이머가 초기화됩니다.','workTimerPanel'],
+ ['정산서 · 여러 영상 합산','<ol><li>여러 편이면 각각 [+ 정산서에 이 영상 담기]를 누릅니다. 한 편만 계산할 때는 바구니가 비어 있으면 바로 정산할 수 있습니다.</li><li>클라이언트 양식과 지급일을 확인합니다.</li><li>[정산서 원클릭 복사]로 내용을 복사해 전달합니다.</li></ol>','바구니에 영상이 있으면 그 목록만 정산됩니다. 공제·지급 조건이 다른 채널은 별도로 정산하세요.','invoiceTextarea'],
+ ['정산 대장 · 입금 관리','<ol><li>작업 완료일과 입금 상태를 선택하고 [정산 대장에 기록]을 누릅니다.</li><li>저장 후 대장에서 기록을 확인하고, 더 이상 필요 없는 바구니는 비웁니다.</li><li>입금되면 상태 배지를 눌러 입금 완료로 전환합니다.</li><li>월·채널·상태·검색어로 조회하고 CSV로 내보낼 수 있습니다.</li></ol>','복사는 대장 저장과 별개입니다. 저장 버튼을 반복해서 누르면 중복 기록될 수 있습니다. 일괄 입금완료는 현재 필터 목록에 적용됩니다.','ledgerSection'],
+ ['수익 분석 · 월간 예측','<ol><li>[수익 분석 · 월간 예측]에서 분석 월과 목표 금액을 설정합니다.</li><li>작업월 실수령 합계, 입금 완료, 목표 달성률을 확인합니다.</li><li>채널별 수익 및 최근 6개월 추이를 펼칩니다.</li><li>작업 효율에서 실제 작업 시간과 지급 예정액을 확인합니다.</li></ol>','월말 예측 = 이번 달 누적 실수령 ÷ 경과 달력일 × 월 전체 일수. 실제 입금액 예측은 아니며 월초 오차가 큽니다. 실질 시급은 시간 기록이 있는 작업만 계산합니다.','analyticsSection'],
+ ['백업 · 복원','<ol><li>[수익 분석 · 월간 예측] → [편의 기능 · 데이터 백업]을 펼칩니다.</li><li>[정산 데이터 백업]을 눌러 JSON 파일을 보관합니다.</li><li>다른 기기나 브라우저에서 [백업 복원]으로 파일을 선택합니다.</li></ol>','복원은 기존 대장과 단가를 교체합니다. 먼저 백업하세요. 이름·계좌·주민번호는 백업에 포함되지 않으며 기기 간 자동 동기화도 되지 않습니다.','backupBtn']
+ ];
+ let index=0, opener=null, highlight=null;
+ const dialog=$('payGuide');
+ steps.forEach((step,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+step[0];$('payGuideIndex').appendChild(o)});
+ function render(){const step=steps[index];$('payGuideCount').textContent=`${index+1} / ${steps.length} 단계`;$('payGuideProgress').style.width=(index+1)/steps.length*100+'%';$('payGuideIndex').value=index;$('payGuideStepTitle').textContent=step[0];$('payGuideText').innerHTML=step[1];$('payGuideExample').textContent=step[2];$('payGuidePrev').disabled=index===0;$('payGuideNext').textContent=index===steps.length-1?'완료':'다음';dialog.scrollTop=0;}
+ function close(){dialog.close()}
+ $('payGuideOpen').addEventListener('click',()=>{opener=document.activeElement;render();if(!dialog.open)dialog.showModal()});
+ $('payGuideClose').onclick=close;$('payGuidePrev').onclick=()=>{if(index>0){index--;render()}};$('payGuideNext').onclick=()=>{if(index===steps.length-1)close();else{index++;render()}};$('payGuideIndex').onchange=e=>{index=Number(e.target.value);render()};
+ dialog.addEventListener('close',()=>{if(opener)opener.focus({preventScroll:true})});
+ $('payGuideJump').onclick=()=>{const id=steps[index][3];close();if(id==='profileModal'){openProfileModal();return}const target=$(id);if(!target)return;let node=target;while(node){if(node.tagName==='DETAILS')node.open=true;node=node.parentElement}if(id==='analyticsSection'){const detail=target.querySelector('details');if(detail)detail.open=true}if(highlight)highlight.classList.remove('pay-guide-target');highlight=target;target.classList.add('pay-guide-target');requestAnimationFrame(()=>{target.scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>target.classList.remove('pay-guide-target'),3500)});};
+})();
+</script>
 </body>
 </html>
