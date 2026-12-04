@@ -1,3 +1,222 @@
+
+
+
+
+
+붙여넣은 텍스트(1)(1).txt
+문서
+여기.
+
+9m 38s 동안 처리함
+보내준 최신 Pay Studio Pro 6.1 코드를 기반으로 PC·아이폰 클라우드 동기화 기능을 통합했어. 기존 디자인과 작업 기능은 유지했고, 네가 생성한 Supabase 프로젝트 주소와 공개 API 키도 연결해 놓았어.
+
+Pay Studio Pro 7.0
+Cloud Edition
+
+One workspace. Every device.
+클라우드 연동 HTML 다운로드⁠
+
+전체 소스 코드 복사용 TXT⁠
+
+단일 HTML · 기존 디자인 유지 · 외부 라이브러리 없음
+1. 지금부터 해야 할 일
+기존 데이터를 잃어버리지 않도록 아래 순서대로 진행해 줘.
+
+기존 데이터 백업하기
+
+PC와 아이폰에서 각각 기존 Pay Studio를 열고, 설정 → 데이터 관리 → 백업 파일 저장을 눌러줘.
+
+Supabase 설정 저장하기
+
+아까 설정했던 Sign In / Providers 화면에서 Save changes를 눌렀는지 확인해 줘.
+
+GitHub 접속하기
+
+GitHub 바로가기
+
+기존 Pay Studio가 올라가 있는 저장소로 이동해.
+
+기존 index.html 교체하기
+
+위에서 제공한 TXT 파일의 전체 코드를 복사하고, GitHub의 index.html 편집 화면에서 기존 코드를 교체하면 돼.
+
+Commit changes 누르기
+
+기존 웹사이트 주소는 변경하지 않아도 돼.
+
+기존 웹사이트 새로고침
+
+업데이트된 사이트에 접속한 뒤 상단에 구름 모양 아이콘이 있는지 확인해 줘.
+
+2. 업데이트 후 로그인 방법
+작업 페이
+
+클라우드 동기화
+Supabase에 만든 이메일 계정으로 연결하세요.
+이메일
+등록한 이메일 주소
+
+비밀번호
+••••••••••••
+
+기존 데이터를 백업했고 클라우드 병합에 동의합니다.
+
+로그인 및 동기화
+
+새로운 클라우드 연결 화면 구성 예시
+PC에서 먼저 로그인하고 동기화가 완료되면, 아이폰에서도 동일한 이메일과 비밀번호로 로그인하면 돼.
+
+비밀번호는 Supabase에서 개인 사용자 계정을 만들 때 설정한 비밀번호야.
+
+3. 자동으로 동기화되는 데이터
+기능
+
+기기 간 동기화
+
+작업 일정
+
+지원
+
+체크리스트
+
+지원
+
+제작 파이프라인
+
+지원
+
+피드백 타임코드
+
+지원
+
+정산 내역
+
+지원
+
+입금 완료·대기 상태
+
+지원
+
+수익 분석
+
+연동 데이터로 자동 집계
+
+월간 목표
+
+지원
+
+채널별 단가 및 지급 규칙
+
+지원
+
+업적 및 히트맵
+
+지원
+
+주민등록번호·계좌번호
+
+기기별 저장
+
+작성 중인 계산기·정산 바구니
+
+기기별 저장
+
+직접 수정한 정산서·사용자 지정 문구
+
+기기별 저장
+
+테마 및 효과음
+
+기기별 저장
+
+개인정보 노출과 중복 정산 위험을 줄이기 위해 일부 기능은 의도적으로 기기별 저장 방식으로 유지했어. 일정 제목이나 메모 등 동기화되는 자유 입력란에는 민감한 개인정보를 작성하지 않는 것이 좋아.
+
+4. 동기화 상태 확인
+클라우드 동기화
+
+동기화 완료
+
+클라우드와 기기의 기록이 일치해요.
+동기화 중
+
+변경된 작업 기록을 비교하고 있어요.
+오프라인
+
+기기에 저장하고 인터넷 연결 시 다시 반영해요.
+확인 필요
+
+서로 다르게 수정된 기록이나 연결 오류를 확인하세요.
+실시간 연결이 정상일 때는 Supabase의 Realtime을 이용하고, 연결이 제한되는 경우 약 30초 간격으로 변경 사항을 확인하도록 구현했어.
+
+5. 기존 데이터 충돌 방지
+PC와 아이폰에 서로 다른 작업 기록이 있다면 각각의 기록을 합치는 방식이야.
+
+같은 기록을 두 기기에서 다르게 수정했다면 자동으로 덮어쓰지 않고 다음과 같은 선택 화면을 표시해.
+
+변경 충돌 확인
+
+두 기기에서 같은 일정이 다르게 수정되었어요.
+이 기기
+영상 A 수정 내용
+
+클라우드
+영상 A 기존 내용
+
+이 기기 유지
+
+클라우드 유지
+
+단, 양쪽 기기에서 동일한 작업을 별개의 기록으로 등록했다면 중복 기록이 생길 수 있으니 최초 병합 후에는 정산 내역을 확인해 줘.
+
+6. 테스트 결과
+검사 항목
+
+결과
+
+두 기기 간 기존 데이터 병합
+
+통과
+
+입금 상태 변경 동기화
+
+통과
+
+동일 일정 수정 충돌 감지
+
+통과
+
+충돌 해결 및 데이터 반영
+
+통과
+
+삭제 기록 동기화
+
+통과
+
+주민등록번호·계좌 정보 전송 제외
+
+통과
+
+JavaScript 문법 검사
+
+통과
+
+실제 Supabase 계정 연결
+
+배포 후 확인 필요
+
+실제 아이폰 실시간 연동
+
+배포 후 확인 필요
+
+위 테스트는 두 개의 독립된 브라우저 환경과 가상 서버를 이용해 진행했어. 실제 Supabase 로그인과 실시간 연결까지 검증한 것은 아니야.
+
+이제 GitHub의 기존 index.html만 교체하면 돼. 추가 SQL 설정은 일단 필요하지 않아.
+
+전체 코드 복사용 TXT 파일 열기⁠
+
+GitHub에서 코드 교체를 완료하면 실제 PC와 아이폰 사이에서 일정 하나를 추가해 동기화가 정상적으로 되는지 확인해 보자.
+
 <!doctype html><html lang="ko" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0f12" id="themeMeta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="작업 페이"><title>작업 페이</title><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2238%22%20fill%3D%22%23171717%22/%3E%3Crect%20x%3D%2249%22%20y%3D%2232%22%20width%3D%2282%22%20height%3D%22116%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%23f4f4f2%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M65%2055h50M65%2086h17m16%200h17M65%20114h17m16%200h17%22%20stroke%3D%22%23f4f4f2%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2238%22%20fill%3D%22%23171717%22/%3E%3Crect%20x%3D%2249%22%20y%3D%2232%22%20width%3D%2282%22%20height%3D%22116%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%23f4f4f2%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M65%2055h50M65%2086h17m16%200h17M65%20114h17m16%200h17%22%20stroke%3D%22%23f4f4f2%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"><style>
 /* Pay Studio / Pro — one visual system, mobile first. */
 :root{color-scheme:light;--bg:#f5f4ef;--surface:#fff;--sub:#eeefec;--text:#17221f;--muted:#626d69;--line:rgba(41,58,52,.12);--strong:#166b56;--on:#fff;--green:#087957;--red:#b53d42;--amber:#975918;--focus:#27886d;--accent:#168367;--r:22px;--nav:68px;--dock:rgba(255,255,255,.96);--shadow:0 1px 2px #19251a06,0 12px 32px -8px #202b2320;--highlight:rgba(255,255,255,.9);--mesh1:#a6d9c241;--mesh2:#c5c6ed48;--sheen:linear-gradient(120deg,#17221f 20%,#166b56 76%,#3c4b80);--ease:cubic-bezier(.2,.8,.22,1);font-family:Pretendard,"Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;font-size:16px;font-synthesis:weight}
@@ -26,6 +245,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 @media(max-width:799px){body::before{animation:none;opacity:.43}.card{backdrop-filter:none;-webkit-backdrop-filter:none}.header-tools .theme{width:44px;height:44px}.release-item{padding:12px 0}.release-hero{padding-top:13px}.brand #brandName{max-width:calc(100vw - 167px)}}
 @media(prefers-reduced-motion:reduce){.undo-bar{animation:none!important}}
 
+
+/* Cloud status and setup, following the existing Pro design system. */
+.cloud-toggle{position:relative;color:var(--muted)}.cloud-toggle i{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 2px var(--dock)}.cloud-toggle[data-state=ok] i{background:var(--green);box-shadow:0 0 8px var(--green)}.cloud-toggle[data-state=syncing] i{background:var(--accent);animation:pulse 1.3s infinite}.cloud-toggle[data-state=error] i,.cloud-toggle[data-state=conflict] i{background:var(--amber)}.cloud-badge{flex:none;font-size:12px;border-radius:99px;background:var(--sub);padding:5px 10px;color:var(--muted)}.cloud-badge[data-state=ok]{color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--sub))}.cloud-badge[data-state=error],.cloud-badge[data-state=conflict]{color:var(--amber)}.cloud-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.cloud-facts>div{display:grid;gap:3px;padding:10px;background:var(--sub);border-radius:12px;min-width:0}.cloud-facts strong{font-size:13px;overflow-wrap:anywhere}.cloud-conflict{padding:12px;background:var(--sub);border-radius:14px}.cloud-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:11px;background:var(--surface);padding:10px;border-radius:8px}.cloud-conflict details{min-width:0}#cloudCard{scroll-margin-top:95px}#cloudCard .checkline{font-size:13px}@media(max-width:799px){.brand #brandName{max-width:calc(100vw - 218px)}.header-tools{gap:2px}.header-tools .theme{min-width:40px;width:40px}.cloud-toggle i{right:5px}}@media(max-width:359px){.brand{font-size:16px;gap:6px}.brand #brandName{max-width:calc(100vw - 197px)}.header-tools .theme{min-width:36px;width:36px;padding:7px}}@media(prefers-reduced-motion:reduce){.cloud-toggle i{animation:none!important}}
 </style></head><body><header class="header"><div class="header-inner"><div class="brand"><span class="mark"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h3m2 0h3M8 16h3m2 0h3"/></svg></span><span id="brandName">작업 페이</span></div><nav class="nav" id="nav" aria-label="주 메뉴"></nav><div class="header-tools"><button class="theme" id="privacyToggle" aria-label="금액과 개인정보 숨기기" aria-pressed="false"></button><button class="theme" id="themeButton" aria-label="테마 전환" title="테마 전환"></button></div></div></header>
 <main class="main"><section class="view" id="view-calc"><div class="heading"><h1>계산기</h1><p class="muted">작업 분량을 입력하면 정산서가 자동으로 만들어져요.</p></div><div id="brief" class="brief card"></div><details class="card workspace-module" id="deskModule" open><summary><span class="module-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>오늘의 작업 데스크</span><span class="module-meta" id="deskMeta"></span></summary><div class="module-body" id="deskBody"></div></details><div id="scheduleBatchNotice" role="status" hidden></div><div class="layout"><div class="card stack"><div><span class="label">채널 선택</span><div id="channels" class="channels"></div></div><label><span class="label">영상 제목</span><input id="title" placeholder="영상 제목 입력" autocomplete="off"></label><div id="recentTitles" class="chips"></div><div id="lengthFields" class="grid2"><label><span class="label">분</span><input id="mins" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label><span class="label">초</span><input id="secs" type="number" inputmode="numeric" min="0" step="1" value="0"></label></div><div id="fixedFields" class="stack" hidden><label><span class="label">건당 금액</span><input id="fixedPay" type="number" min="0" inputmode="numeric" value="0"></label><div class="grid2"><label class="checkline"><input type="checkbox" id="fixedTax" checked><span>3.3% 공제</span></label><label><span class="label">수수료율 (%)</span><input id="feeRate" type="number" min="0" max="100" step="0.1" value="0"></label></div></div><details id="extraDetails"><summary>추가 금액 · 옵션</summary><div class="stack inset"><div class="grid2"><label><span class="label">추가/차감 금액 (원)</span><input id="extraPay" type="number" step="1" value="0"></label><label><span class="label">항목 메모</span><input id="extraMemo" placeholder="썸네일 등"></label></div><div class="chips"><button data-extra="10000" data-extra-name="썸네일">+ 썸네일 10,000</button><button data-extra="15000" data-extra-name="쇼츠">+ 쇼츠 15,000</button></div></div></details><div class="summary"><span class="muted">현재 영상 예상 실수령액</span><strong class="amount num" id="singleNet">0원</strong><div class="row between"><span class="muted" id="singleMeta"></span><span class="muted" id="singleTax"></span></div></div><button class="primary" id="addBatch">정산 바구니 담기 ＋</button><button id="importDone" class="plain small">완료된 일정 불러오기</button><button id="cancelBatchEdit" hidden>수정 취소</button></div><div class="card stack receipt" id="receipt"><div class="receipt-brand"><b>PAY STUDIO</b><span>SETTLEMENT / INVOICE</span></div><div class="row between"><h2>정산서</h2><span class="muted" id="batchCount"></span></div><div id="batchList" hidden></div><label><span class="label">작업 완료일</span><input type="date" id="workDate"></label><div class="summary"><span class="muted">총 실수령액</span><strong class="amount num" id="totalNet">0원</strong><span class="muted" id="payHint"></span></div><label><span class="label">정산서 미리보기</span><textarea id="invoice" class="invoice" spellcheck="false" aria-label="정산서 미리보기"></textarea></label><div class="draft-note"><span id="draftStatus" role="status">입력 내용 자동 저장</span><button id="resetInvoiceDraft" class="plain" hidden>자동 양식으로 되돌리기</button></div><div class="invoice-actions"><button class="primary" id="copyInvoice">원클릭 복사</button><button id="saveLedger">정산 내역 저장</button></div><p class="muted" id="calcNote"></p></div></div></section>
 <section class="view" id="view-calendar" hidden><div class="heading"><h1>일정·할 일</h1><button class="plain small" id="dueSummary"></button></div><details class="card workspace-module" id="pipelineModule"><summary><span class="module-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>제작 파이프라인</span><span class="module-meta" id="pipelineMeta"></span></summary><div class="module-body" id="pipelineBody"></div></details><div class="layout"><div class="card calendar-card stack"><div class="calhead"><button id="prevMonth" aria-label="이전 달">‹</button><h2 id="monthLabel"></h2><div class="row"><button id="todayCal">오늘</button><button id="nextMonth" aria-label="다음 달">›</button></div></div><div class="calendar" id="calGrid"></div><div class="cal-legend" id="legend"></div></div><div class="stack"><div class="dateheading"><h2 id="dateLabel"></h2><button class="primary" id="newSchedule">＋ 일정 추가</button></div><form id="scheduleForm" class="card stack" hidden><h2 id="scheduleFormTitle">새 일정</h2><label><span class="label">일정 제목</span><input id="sTitle" required placeholder="예: 크루 영상 편집"></label><div class="grid2"><label><span class="label">날짜</span><input id="sDate" type="date" required></label><label><span class="label">채널</span><select id="sChannel"></select></label></div><label><span class="label">메모 (선택)</span><textarea id="sNotes" placeholder="작업 관련 메모"></textarea></label><div class="grid2"><button type="button" id="cancelSchedule">취소</button><button class="primary" type="submit">일정 저장</button></div></form><div id="scheduleList" class="stack"></div><div id="systemEvents" class="card" hidden></div></div></div></section>
@@ -36,7 +258,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <div class="card stack"><div class="revenue-head"><h2>채널별 수익</h2><span class="muted">세후 기준</span></div><div id="revChannels" class="revenue-list"></div></div>
 <div class="card"><details class="revenue-details"><summary>지급 예정 · 미수금</summary><div class="stack revenue-extra"><div class="row between"><span class="muted">선택 월 지급 예정 미수금</span><strong id="revDue" class="num"></strong></div><div class="row between"><span class="muted">전체 지급일 경과 미수금</span><strong id="revOverdue" class="num"></strong></div></div></details></div>
 </div></div></div></section>
-<section class="view" id="view-settings" hidden><div class="heading"><h1>설정</h1><p class="muted">단가와 정산 정보는 필요할 때만 변경하세요.</p></div><div class="settings-grid"><div class="card stack"><div class="row between wrap"><h2>채널 단가 및 지급일</h2><button id="addPreset" class="small">+ 새 채널</button></div><div id="presetSettings" class="settings-list"></div></div><div class="stack"><div class="card stack"><h2>나의 작업 파트너</h2><form id="partnerForm" class="stack"><label><span class="label">앱 이름</span><input id="appName" maxlength="40"></label><label><span class="label">나를 부르는 호칭</span><input id="nickname" maxlength="40"></label><label class="checkline"><input id="sound" type="checkbox"><span>UI 효과음</span></label><div class="sound-preview"><span class="muted">탭·채널 선택, 체크, 복사 및 정산 완료 효과음. 무음 모드와 음량을 확인하세요.</span><button type="button" id="soundTest" class="small">효과음 듣기</button></div><label class="checkline"><input id="vibration" type="checkbox"><span>지원 기기 진동</span></label><button type="submit">저장</button></form><details id="achieveDetails"><summary>나의 발자취 <span id="awardCount" class="muted"></span></summary><div id="awards" class="award-grid inset"></div><h3>최근 12주 작업 기록</h3><div id="heatmap" class="heatmap"></div><p class="muted">작업을 기록한 날만 표시해요. 쉬는 날도 소중해요.</p></details></div><form id="profileForm" class="card stack"><h2>내 정산 정보</h2><label><span class="label">성함</span><input id="pName" autocomplete="off"></label><label><span class="label">주민등록번호 (선택)</span><input id="pRrn" autocomplete="off" placeholder="정산 신고용"></label><label><span class="label">계좌 정보</span><input id="pBank" autocomplete="off" placeholder="은행명 · 계좌번호 · 예금주"></label><label><span class="label">매월 정기 정산일 (1–31일)</span><input id="pDay" type="number" inputmode="numeric" min="1" max="31" required></label><button class="primary" type="submit">정산 정보 저장</button><p class="muted">개인정보는 이 브라우저에만 저장됩니다. 암호화되지는 않습니다.</p></form><div class="card stack"><h2>개인정보 보호</h2><label class="checkline"><input type="checkbox" id="privacySetting"><span>프라이버시 모드</span></label><p class="muted">화면에서 금액과 정산 정보를 가립니다. 암호화나 앱 잠금은 아니며 복사·내보내기에는 실제 데이터가 포함됩니다.</p></div><div class="card stack"><h2>데이터 안전 센터</h2><div id="safetyStatus" class="safety-status"></div><div class="safety-grid"><div><span class="muted">정산 기록</span><strong id="safetyLogs"></strong></div><div><span class="muted">작업 일정</span><strong id="safetySchedules"></strong></div><div><span class="muted">저장 데이터</span><strong id="safetySize"></strong></div><div><span class="muted">마지막 백업 생성</span><strong id="safetyBackup"></strong></div></div><p class="muted">백업 생성 시각은 다운로드 요청 기준이에요. 파일이 실제 저장됐는지 확인해 주세요.</p><div class="grid2"><button id="safetyCheck">저장소 검사</button><button id="verifyBackup">백업 파일 검증</button></div><input type="file" id="verifyFile" accept=".json,application/json" hidden><p id="verifyResult" class="safety-result" role="status"></p></div><div class="card stack"><h2>데이터 관리</h2><p class="muted">일정·체크리스트·정산 기록과 설정을 JSON으로 보관하세요.</p><label class="checkline"><input type="checkbox" id="includeProfile"><span>개인정보 및 직접 수정한 정산서도 백업에 포함 (주의)</span></label><button id="backup">백업 파일 저장</button><button id="restore">백업 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><hr class="line"><button id="reset" class="danger">모든 앱 데이터 초기화</button><p class="muted">초기화 전에 백업을 권장합니다. 다른 사이트의 데이터에는 영향을 주지 않습니다.</p></div><div class="card stack"><div class="release-info"><div><h2>Pay Studio Pro</h2><span class="release-version">Version 6.1 · Final Release</span></div><button id="releaseOpen">업데이트 내역 ↗</button></div></div><div class="card stack"><h2>사용 안내</h2><p class="muted">계산기에서 영상 분량을 입력하고 정산서를 복사하거나 저장하세요. 일정은 날짜를 누른 뒤 추가하고, 편집 단계 버튼으로 체크리스트를 만들 수 있어요. 정산 내역에서 상태를 누르면 입금 여부가 전환됩니다. 수익 분석에서는 월말 예상 수익, 월간 목표, 채널별 실적을 확인할 수 있어요.</p><p class="muted">아이폰 Safari에서 HTTPS로 열린 페이지는 공유 → 홈 화면에 추가를 통해 앱처럼 열 수 있습니다. 파일 주소가 바뀌면 저장 데이터가 달라질 수 있으므로 먼저 백업하세요.</p></div></div></div></section></main><dialog id="recapDialog" class="sheet"><div class="row between"><h2>이달의 작업 리포트</h2><button data-close="recapDialog">닫기</button></div><div id="recapBody" class="stack"></div></dialog><section id="focusPanel" hidden><div class="row between"><span class="muted">FOCUS / 지금 이 작업</span><button id="focusExit">집중 모드 종료</button></div><div id="focusBody" class="stack"></div></section><dialog id="releaseDialog" class="sheet" aria-labelledby="releaseTitle"><div class="release-hero"><div class="release-kicker">PAY STUDIO / 6.1</div><h2 id="releaseTitle">더 편안한 작업을 위해.</h2><p class="muted">지금까지의 작업 공간은 그대로, 매일 쓰는 작은 순간을 더 안전하고 자연스럽게 다듬었어요.</p></div><div class="release-list"><div class="release-item"><span class="release-icon">↶</span><div><b>실행 취소</b><p class="muted">삭제·입금 처리·정산 저장을 10초 동안 되돌릴 수 있어요.</p></div></div><div class="release-item"><span class="release-icon">✓</span><div><b>자동 임시 저장</b><p class="muted">직접 편집한 정산서 문구까지 기억해요.</p></div></div><div class="release-item"><span class="release-icon">◉</span><div><b>프라이버시 모드</b><p class="muted">상단 눈 아이콘으로 금액과 정산 정보를 가려요.</p></div></div><div class="release-item"><span class="release-icon">◇</span><div><b>데이터 안전 센터</b><p class="muted">저장 상태와 백업 파일 형식을 확인할 수 있어요.</p></div></div></div><button class="primary" id="releaseClose">작업 공간으로 돌아가기</button></dialog><div id="undoBar" class="undo-bar" hidden role="status"><span id="undoMessage"></span><button id="undoAction" class="plain">실행 취소</button><button id="undoDismiss" aria-label="알림 닫기">×</button></div><canvas id="celebrate" aria-hidden="true"></canvas><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<section class="view" id="view-settings" hidden><div class="heading"><h1>설정</h1><p class="muted">단가와 정산 정보는 필요할 때만 변경하세요.</p></div><div class="settings-grid"><div class="card stack"><div class="row between wrap"><h2>채널 단가 및 지급일</h2><button id="addPreset" class="small">+ 새 채널</button></div><div id="presetSettings" class="settings-list"></div></div><div class="stack"><div class="card stack"><h2>나의 작업 파트너</h2><form id="partnerForm" class="stack"><label><span class="label">앱 이름</span><input id="appName" maxlength="40"></label><label><span class="label">나를 부르는 호칭</span><input id="nickname" maxlength="40"></label><label class="checkline"><input id="sound" type="checkbox"><span>UI 효과음</span></label><div class="sound-preview"><span class="muted">탭·채널 선택, 체크, 복사 및 정산 완료 효과음. 무음 모드와 음량을 확인하세요.</span><button type="button" id="soundTest" class="small">효과음 듣기</button></div><label class="checkline"><input id="vibration" type="checkbox"><span>지원 기기 진동</span></label><button type="submit">저장</button></form><details id="achieveDetails"><summary>나의 발자취 <span id="awardCount" class="muted"></span></summary><div id="awards" class="award-grid inset"></div><h3>최근 12주 작업 기록</h3><div id="heatmap" class="heatmap"></div><p class="muted">작업을 기록한 날만 표시해요. 쉬는 날도 소중해요.</p></details></div><form id="profileForm" class="card stack"><h2>내 정산 정보</h2><label><span class="label">성함</span><input id="pName" autocomplete="off"></label><label><span class="label">주민등록번호 (선택)</span><input id="pRrn" autocomplete="off" placeholder="정산 신고용"></label><label><span class="label">계좌 정보</span><input id="pBank" autocomplete="off" placeholder="은행명 · 계좌번호 · 예금주"></label><label><span class="label">매월 정기 정산일 (1–31일)</span><input id="pDay" type="number" inputmode="numeric" min="1" max="31" required></label><button class="primary" type="submit">정산 정보 저장</button><p class="muted">개인정보는 이 브라우저에만 저장됩니다. 암호화되지는 않습니다.</p></form><div class="card stack"><h2>개인정보 보호</h2><label class="checkline"><input type="checkbox" id="privacySetting"><span>프라이버시 모드</span></label><p class="muted">화면에서 금액과 정산 정보를 가립니다. 암호화나 앱 잠금은 아니며 복사·내보내기에는 실제 데이터가 포함됩니다.</p></div><div class="card stack"><h2>데이터 안전 센터</h2><div id="safetyStatus" class="safety-status"></div><div class="safety-grid"><div><span class="muted">정산 기록</span><strong id="safetyLogs"></strong></div><div><span class="muted">작업 일정</span><strong id="safetySchedules"></strong></div><div><span class="muted">저장 데이터</span><strong id="safetySize"></strong></div><div><span class="muted">마지막 백업 생성</span><strong id="safetyBackup"></strong></div></div><p class="muted">백업 생성 시각은 다운로드 요청 기준이에요. 파일이 실제 저장됐는지 확인해 주세요.</p><div class="grid2"><button id="safetyCheck">저장소 검사</button><button id="verifyBackup">백업 파일 검증</button></div><input type="file" id="verifyFile" accept=".json,application/json" hidden><p id="verifyResult" class="safety-result" role="status"></p></div><div class="card stack"><h2>데이터 관리</h2><p class="muted">일정·체크리스트·정산 기록과 설정을 JSON으로 보관하세요.</p><label class="checkline"><input type="checkbox" id="includeProfile"><span>개인정보 및 직접 수정한 정산서도 백업에 포함 (주의)</span></label><button id="backup">백업 파일 저장</button><button id="restore">백업 복원</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><hr class="line"><button id="reset" class="danger">모든 앱 데이터 초기화</button><p class="muted">초기화 전에 백업을 권장합니다. 다른 사이트의 데이터에는 영향을 주지 않습니다.</p></div><div class="card stack"><div class="release-info"><div><h2>Pay Studio Pro</h2><span class="release-version">Version 7.0 · Final Release</span></div><button id="releaseOpen">업데이트 내역 ↗</button></div></div><div class="card stack"><h2>사용 안내</h2><p class="muted">계산기에서 영상 분량을 입력하고 정산서를 복사하거나 저장하세요. 일정은 날짜를 누른 뒤 추가하고, 편집 단계 버튼으로 체크리스트를 만들 수 있어요. 정산 내역에서 상태를 누르면 입금 여부가 전환됩니다. 수익 분석에서는 월말 예상 수익, 월간 목표, 채널별 실적을 확인할 수 있어요.</p><p class="muted">아이폰 Safari에서 HTTPS로 열린 페이지는 공유 → 홈 화면에 추가를 통해 앱처럼 열 수 있습니다. 파일 주소가 바뀌면 저장 데이터가 달라질 수 있으므로 먼저 백업하세요.</p></div></div></div></section></main><dialog id="recapDialog" class="sheet"><div class="row between"><h2>이달의 작업 리포트</h2><button data-close="recapDialog">닫기</button></div><div id="recapBody" class="stack"></div></dialog><section id="focusPanel" hidden><div class="row between"><span class="muted">FOCUS / 지금 이 작업</span><button id="focusExit">집중 모드 종료</button></div><div id="focusBody" class="stack"></div></section><dialog id="releaseDialog" class="sheet" aria-labelledby="releaseTitle"><div class="release-hero"><div class="release-kicker">PAY STUDIO / 7.0</div><h2 id="releaseTitle">하나의 작업 공간, 모든 기기에서.</h2><p class="muted">PC와 아이폰에서 같은 작업 기록을 확인하세요. 기존 기록을 백업하고 구름 아이콘에서 연결할 수 있어요.</p></div><div class="release-list"><div class="release-item"><span class="release-icon">☁</span><div><b>클라우드 동기화</b><p class="muted">정산·일정·채널·목표를 연결하고 충돌 기록은 직접 선택해요.</p></div></div><div class="release-item"><span class="release-icon">↶</span><div><b>실행 취소</b><p class="muted">삭제·입금 처리·정산 저장을 10초 동안 되돌릴 수 있어요.</p></div></div><div class="release-item"><span class="release-icon">✓</span><div><b>자동 임시 저장</b><p class="muted">직접 편집한 정산서 문구까지 기억해요.</p></div></div><div class="release-item"><span class="release-icon">◉</span><div><b>프라이버시 모드</b><p class="muted">상단 눈 아이콘으로 금액과 정산 정보를 가려요.</p></div></div><div class="release-item"><span class="release-icon">◇</span><div><b>데이터 안전 센터</b><p class="muted">저장 상태와 백업 파일 형식을 확인할 수 있어요.</p></div></div></div><button class="primary" id="releaseClose">작업 공간으로 돌아가기</button></dialog><div id="undoBar" class="undo-bar" hidden role="status"><span id="undoMessage"></span><button id="undoAction" class="plain">실행 취소</button><button id="undoDismiss" aria-label="알림 닫기">×</button></div><canvas id="celebrate" aria-hidden="true"></canvas><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), K={presets:'jw_paycalc_presets_v2',logs:'jw_paycalc_logs_v2',profile:'jw_paycalc_profile_v2',theme:'jw_paycalc_theme_v2',calendar:'jw_paycalc_calendar_v1',batch:'jw_paycalc_extra_v1_batch',context:'jw_paycalc_extra_v1_batchContext',migrate:'jw_paycalc_simple_v1_migrated',draft:'jw_paycalc_simple_v1_draft',goal:'jw_paycalc_extra_v1_goal',partner:'jw_paycalc_partner_v1',awards:'jw_paycalc_awards_v1'};
@@ -105,7 +327,7 @@ function renderSettings(){$('presetSettings').innerHTML=presets.map(p=>`<details
 $('presetSettings').onchange=e=>{if(e.target.name==='cycle')e.target.form.querySelector('[data-dayfield]').hidden=e.target.value!=='NEXT_10'};$('presetSettings').onsubmit=e=>{e.preventDefault();const f=e.target,el=f.elements,next=presets.map(p=>p.id===f.dataset.pid?{...p,rate:num(el.rate.value),applyTax:el.tax.checked,payCycle:el.cycle.value,payDay:num(el.day.value)||10,template:el.template.value}:p);if(write(K.presets,next)){presets=next;renderChannels();renderCalc();toast('채널 설정을 저장했어요.')}};$('profileForm').onsubmit=e=>{e.preventDefault();const next={...profile,name:$('pName').value.trim(),rrn:$('pRrn').value.trim(),bankAccount:$('pBank').value.trim(),defaultPayday:num($('pDay').value)||10};if(write(K.profile,next)){profile=next;renderCalc();toast('정산 정보를 저장했어요.')}};
 function appKeys(){try{return Object.keys(localStorage).filter(k=>k.startsWith('jw_paycalc_'))}catch(e){return []}}$('backup').onclick=()=>{try{releaseWrite({lastBackup:new Date().toISOString()});renderSafety();const data={};for(const k of appKeys()){if((k===K.profile||k===invoiceKey)&&!$('includeProfile').checked)continue;data[k]=localStorage.getItem(k)}const blob=new Blob([JSON.stringify({format:'jw-paycalc-simple-1',data},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pay-studio-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('백업 다운로드를 요청했어요.')}catch(e){toast('백업 생성 실패. 저장 공간을 확인하세요.')}};$('restore').onclick=()=>$('restoreFile').click();
 const validLogs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x.id==='string'&&validDate(x.date)&&typeof x.title==='string'&&typeof x.projectName==='string'&&['rate','mins','secs','totalSeconds','grossPay','taxAmount','netPay'].every(k=>typeof x[k]==='number'&&Number.isFinite(x[k])&&x[k]>=0));const validPresets=a=>Array.isArray(a)&&a.length&&a.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&Number.isFinite(x.rate)&&x.rate>=0&&Object.hasOwn(cycles,x.payCycle)&&Object.hasOwn(templates,x.template));const validSchedules=a=>Array.isArray(a)&&a.every(s=>s&&typeof s.id==='string'&&validDate(s.date)&&typeof s.title==='string'&&typeof s.channel==='string'&&Array.isArray(s.tasks)&&s.tasks.every(t=>t&&typeof t.text==='string'&&typeof t.id==='string'));
-$('restoreFile').onchange=async()=>{try{const file=$('restoreFile').files[0];if(!file)return;const obj=JSON.parse(await file.text());let data;if(obj.format==='jw-paycalc-simple-1'&&obj.data&&typeof obj.data==='object'){data={};for(const [k,v] of Object.entries(obj.data)){if(!k.startsWith('jw_paycalc_')||typeof v!=='string')continue;if(k!==K.theme)JSON.parse(v);data[k]=v}}else if(obj.format==='jw-paycalc-backup-1'){data={[K.logs]:JSON.stringify(obj.logs),[K.presets]:JSON.stringify(obj.presets),'jw_paycalc_extra_v1_goal':JSON.stringify(obj.goal||'')}}else throw Error('format');for(const [k,test] of [[K.logs,validLogs],[K.presets,validPresets],[K.calendar,validSchedules]])if(k in data&&!test(JSON.parse(data[k])))throw Error('invalid');if(K.batch in data&&!Array.isArray(JSON.parse(data[K.batch])))throw Error('batch');if(!Object.keys(data).length)throw Error('empty');if(!confirm('백업에 포함된 데이터를 현재 데이터와 교체할까요?'))return;const prior={};try{for(const [k,v] of Object.entries(data)){prior[k]=localStorage.getItem(k);localStorage.setItem(k,v)}if(K.presets in data)localStorage.setItem(K.migrate,'true')}catch(err){for(const [k,v] of Object.entries(prior)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}throw err}location.reload()}catch(e){toast('복원 실패. 백업 파일 형식과 저장 공간을 확인하세요.')}finally{$('restoreFile').value=''}};$('reset').onclick=()=>{if(!confirm('정산·일정·설정·개인정보를 모두 삭제할까요?'))return;if(!confirm('복구할 수 없습니다. 정말 초기화할까요?'))return;try{appKeys().forEach(k=>localStorage.removeItem(k));location.reload()}catch(e){toast('초기화 실패')}};
+$('restoreFile').onchange=async()=>{try{if(window.payStudioCloudBusy?.())return toast('동기화가 끝난 뒤 복원해 주세요.');const file=$('restoreFile').files[0];if(!file)return;const obj=JSON.parse(await file.text());let data;if(obj.format==='jw-paycalc-simple-1'&&obj.data&&typeof obj.data==='object'){data={};for(const [k,v] of Object.entries(obj.data)){if(!k.startsWith('jw_paycalc_')||typeof v!=='string')continue;if(k!==K.theme)JSON.parse(v);data[k]=v}}else if(obj.format==='jw-paycalc-backup-1'){data={[K.logs]:JSON.stringify(obj.logs),[K.presets]:JSON.stringify(obj.presets),'jw_paycalc_extra_v1_goal':JSON.stringify(obj.goal||'')}}else throw Error('format');for(const [k,test] of [[K.logs,validLogs],[K.presets,validPresets],[K.calendar,validSchedules]])if(k in data&&!test(JSON.parse(data[k])))throw Error('invalid');if(K.batch in data&&!Array.isArray(JSON.parse(data[K.batch])))throw Error('batch');if(!Object.keys(data).length)throw Error('empty');if(!confirm('백업에 포함된 데이터를 현재 기기와 교체할까요? 클라우드 기록은 유지되며 다음 연결 때 다시 비교합니다.'))return;if(window.payStudioCloudBusy?.())return toast('동기화가 끝난 뒤 복원해 주세요.');const prior={};try{for(const [k,v] of Object.entries(data)){prior[k]=localStorage.getItem(k);localStorage.setItem(k,v)}if(K.presets in data)localStorage.setItem(K.migrate,'true')}catch(err){for(const [k,v] of Object.entries(prior)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}throw err}window.payStudioCloudRestore?.();location.reload()}catch(e){toast('복원 실패. 백업 파일 형식과 저장 공간을 확인하세요.')}finally{$('restoreFile').value=''}};$('reset').onclick=()=>{if(window.payStudioCloudBusy?.())return toast('동기화가 끝난 뒤 초기화해 주세요.');if(!confirm('이 기기의 정산·일정·설정·개인정보를 삭제할까요? 클라우드 연결은 해제되며 클라우드 기록은 삭제하지 않습니다.'))return;if(!confirm('복구할 수 없습니다. 정말 초기화할까요?'))return;try{window.payStudioCloudReset?.();appKeys().forEach(k=>localStorage.removeItem(k));location.reload()}catch(e){toast('초기화 실패')}};
 // 화면 높이 고정/내부 스크롤 없이 문서 자체가 스크롤된다. 키보드가 나타날 때만 하단 바를 숨긴다.
 if(window.visualViewport){const adjust=()=>{const a=document.activeElement,editingField=a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)&&a.type!=='checkbox';document.documentElement.classList.toggle('keyboard',innerWidth<800&&editingField&&window.visualViewport.height<innerHeight-140)};window.visualViewport.addEventListener('resize',adjust);document.addEventListener('focusin',adjust);document.addEventListener('focusout',()=>setTimeout(adjust,100))}
 /* Enhanced implementation initializes below. */
@@ -272,7 +494,7 @@ const workspaceTheme=setTheme;setTheme=function(t,save=true){workspaceTheme(t,sa
 renderChannels();renderCalc();renderSettings();checkAwards(false);navigate('calc');document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderBrief()});
 
 /* Final release: local-only safety and convenience layer. Existing keys remain intact. */
-const releaseVersion='6.1', releaseKey='jw_paycalc_pro_release_v1', invoiceKey='jw_paycalc_pro_invoice_draft_v1';
+const releaseVersion='7.0', releaseKey='jw_paycalc_pro_release_v1', invoiceKey='jw_paycalc_pro_invoice_draft_v1';
 let releaseState={privacy:false,seen:'',lastBackup:null,...read(releaseKey,{})};
 function releaseWrite(patch){const next={...releaseState,...patch};if(write(releaseKey,next)){releaseState=next;return true}return false}
 const eyeSvg=hidden=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${hidden?'<path d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.7 5.3A11 11 0 0112 5c6 0 10 7 10 7a16 16 0 01-3 3.5M6.2 6.2C3.5 8.2 2 12 2 12s4 7 10 7a10 10 0 004.2-.9"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'}</svg>`;
@@ -314,4 +536,77 @@ applyPrivacy();renderSafety();if(releaseState.seen!==releaseVersion){$('releaseD
 
 const finalTheme=setTheme;setTheme=function(t,save=true){finalTheme(t,save);$("themeMeta").content=t==="light"?"#f5f4ef":"#0b0d10"};$("themeMeta").content=document.documentElement.classList.contains("dark")?"#0b0d10":"#f5f4ef";
 
+/* Cloud Edition 7.0 — additive synchronization. No external scripts. */
+(() => {
+'use strict';
+const URL_BASE='https://jecqvvsqoxbktpyddygw.supabase.co';
+const PUBLIC_KEY='sb_publishable_VtzoVAZsAgJNbVM6Qv-V-Q_JNilj6Rp';
+const SESSION='pay_studio_cloud_session_v1', META='pay_studio_cloud_merge_v1';
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+function getLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function saveLocal(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function stable(x){if(Array.isArray(x))return '['+x.map(stable).join(',')+']';if(object(x))return '{'+Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}';return JSON.stringify(x)}
+const equal=(a,b)=>stable(a)===stable(b);
+const fields={logs:'id projectName presetId title rate mins secs totalSeconds billSeconds basePay grossPay extraPay extraMemo minMinutes mode fixedPay feeRate applyTax template rounding payCycle payDay date workSeconds sourceSchedule taxAmount feeAmount netPay expectedPayday paymentStatus'.split(' '),calendar:'id title date channel notes completed createdAt updatedAt completedAt productionStage'.split(' '),presets:'id name rate applyTax template payCycle payDay color minMinutes rounding feeRate steps'.split(' ')};
+function pick(v,keys){const r={};for(const k of keys)if(own(v,k)&&v[k]!==undefined)r[k]=v[k];return r}
+function taskProjection(t){return pick(t,['id','text','done','completedAt'])}
+function project(c,v){if(c==='calendar')return {...pick(v,fields[c]),tasks:(v.tasks||[]).map(taskProjection),feedback:(v.feedback||[]).map(taskProjection)};if(fields[c])return pick(v,fields[c]);return v}
+const collections=['logs','calendar','presets','goal','awards','payday'];
+const keyOf=(c,id)=>JSON.stringify([c,id]);
+function localRecords(){const m=new Map();for(const [c,list] of [['logs',logs],['calendar',schedules],['presets',presets]])for(const item of list){if(!item||typeof item.id!=='string')throw Error('기존 기록의 ID를 확인해야 해요.');const k=keyOf(c,item.id);if(m.has(k))throw Error('중복 기록 ID가 있어 동기화를 멈췄어요.');m.set(k,project(c,item))}m.set(keyOf('goal','value'),{value:String(num(read(K.goal,0)))});m.set(keyOf('payday','value'),{value:num(profile.defaultPayday)||10});for(const [id,value] of Object.entries(awards||{}))if(typeof value==='string')m.set(keyOf('awards',id),{value});return m}
+function safePayload(c,id,p){if(!object(p))return false;if(c==='logs')return p.id===id&&validLogs([p]);if(c==='calendar')return p.id===id&&validSchedules([p])&&Array.isArray(p.feedback)&&p.feedback.every(t=>object(t)&&typeof t.id==='string'&&typeof t.text==='string');if(c==='presets')return p.id===id&&validPresets([p]);if(c==='goal')return id==='value'&&typeof p.value==='string'&&/^\d+$/.test(p.value);if(c==='payday')return id==='value'&&Number.isInteger(p.value)&&p.value>=1&&p.value<=31;if(c==='awards')return /^[a-z0-9]+$/i.test(id)&&validDate(p.value);return false}
+function privateText(p){const s=JSON.stringify(p);if(/\b\d{6}[- ]?\d{7}\b/.test(s))return true;for(const value of [profile.rrn,profile.bankAccount]){const v=String(value||'').trim();if(v.length>=7&&s.includes(v))return true}return false}
+let session=getLocal(SESSION,null), meta=getLocal(META,null), busy=false, conflicts=[], last=null, state='idle', message='', ws=null, heartbeat=0, joined=false, sequence=0, wsRetry=0, debounce=0, again=false, uiDirty=false;
+function validSession(s){return object(s)&&typeof s.access_token==='string'&&typeof s.refresh_token==='string'&&typeof s.user?.id==='string'}
+if(!validSession(session))session=null;
+if(!object(meta)||!object(meta.base)||typeof meta.user!=='string')meta=null;
+function persistMeta(){saveLocal(META,meta)}
+function rememberSession(data){if(!validSession(data))throw Error('로그인 응답을 확인할 수 없어요.');session={access_token:data.access_token,refresh_token:data.refresh_token,user:{id:data.user.id,email:data.user.email||''},expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)};saveLocal(SESSION,session)}
+const svg='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a4.5 4.5 0 01-.6-9 6.5 6.5 0 0112.4-1A5 5 0 0118 18"/><path d="m9 15 2 2 4-4"/></svg>';
+const card=document.createElement('div');card.className='card stack';card.id='cloudCard';card.innerHTML=`<div class="row between"><div class="row">${svg}<h2>클라우드 동기화</h2></div><span id="cloudBadge" class="cloud-badge">연결 전</span></div><p id="cloudMessage" class="muted" role="status" aria-live="polite"></p><form id="cloudLogin" class="stack"><label><span class="label">이메일</span><input id="cloudEmail" type="email" autocomplete="username" required placeholder="Supabase에 등록한 이메일"></label><label><span class="label">비밀번호</span><input id="cloudPassword" type="password" autocomplete="current-password" required placeholder="앱 로그인 비밀번호"></label><label class="checkline"><input id="cloudConsent" type="checkbox" required><span>이 기기의 기존 데이터를 백업했고 클라우드 병합에 동의합니다.</span></label><button class="primary" type="submit" id="cloudSignIn">로그인 및 동기화</button></form><div id="cloudConnected" class="stack" hidden><div class="cloud-facts"><div><span class="muted">로그인 계정</span><strong id="cloudAccount" class="private-value"></strong></div><div><span class="muted">최근 성공</span><strong id="cloudLast">—</strong></div></div><div class="grid2"><button id="cloudNow" class="primary">지금 동기화</button><button id="cloudLogout">연결 해제</button></div><div id="cloudConflicts" class="stack" hidden></div></div><details><summary>동기화 범위 · 개인정보 안내</summary><div class="stack inset muted"><p>정산 내역, 일정·체크리스트·피드백, 채널 단가·규칙, 목표 수익, 업적, 공통 정산일을 연결합니다.</p><p>성함·주민번호·계좌, 직접 작성한 정산서, 사용자 지정 정산서 문구, 작업 바구니·작성 중 입력, 앱 호칭·테마·효과음은 기기에만 보관합니다. 일정 제목·메모·피드백 등 공유되는 자유 입력란에는 개인정보를 쓰지 마세요.</p><p>인터넷이 없을 때는 기존처럼 저장됩니다. 연결이 돌아오면 변경된 기록을 병합합니다. 동일 항목이 양쪽에서 다르게 바뀌면 선택을 요청합니다. 한 기기에서는 앱을 한 탭만 열어 주세요.</p></div></details>`;
+$('view-settings').querySelector('.settings-grid').lastElementChild.prepend(card);
+const cloudBtn=document.createElement('button');cloudBtn.type='button';cloudBtn.id='cloudToggle';cloudBtn.className='theme cloud-toggle';cloudBtn.innerHTML=svg+'<i aria-hidden="true"></i>';cloudBtn.setAttribute('aria-label','클라우드 동기화 설정');cloudBtn.onclick=()=>{navigate('settings');card.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'})};document.querySelector('.header-tools').prepend(cloudBtn);
+function setState(s,m){state=s;message=m||'';renderCloud()}
+function renderCloud(){const logged=!!session,labels={idle:'연결 전',syncing:'동기화 중',ok:'동기화 완료',offline:'오프라인',conflict:'확인 필요',error:'확인 필요',paused:'대기 중'};$('cloudBadge').textContent=labels[state]||labels.idle;$('cloudBadge').dataset.state=state;cloudBtn.dataset.state=state;cloudBtn.title='클라우드 · '+(labels[state]||labels.idle);$('cloudMessage').textContent=message||'두 기기에서 같은 계정으로 로그인하세요.';$('cloudLogin').hidden=logged;$('cloudConnected').hidden=!logged;$('cloudAccount').textContent=session?.user.email||'개인 계정';$('cloudLast').textContent=last?new Date(last).toLocaleString('ko-KR'):'—';$('cloudSignIn').disabled=busy;$('cloudNow').disabled=busy;$('cloudLogout').disabled=busy;$('cloudConflicts').hidden=!conflicts.length;if(releaseState.privacy)scanPrivacy(card)}
+function conflictName(c,id,l,r){return (l||r)?.title||(l||r)?.name||({goal:'월 목표 수익',payday:'정기 정산일',awards:'업적'}[c])||id}
+function renderConflicts(){const el=$('cloudConflicts');el.replaceChildren();if(!conflicts.length){el.hidden=true;return}const title=document.createElement('h3');title.textContent=`변경 충돌 ${conflicts.length}건`;el.append(title);for(const cf of conflicts){const box=document.createElement('div');box.className='cloud-conflict stack';const title=document.createElement('strong');title.textContent=conflictName(cf.c,cf.id,cf.l,cf.r);box.append(title);const desc=document.createElement('p');desc.className='muted';desc.textContent='두 기기의 변경 내용이 달라요. 비교 후 남길 버전을 선택하세요.';box.append(desc);const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='변경 내용 비교';details.append(summary);for(const [label,v] of [['이 기기',cf.l],['클라우드',cf.r]]){const h=document.createElement('div');h.className='muted';h.textContent=label;const pre=document.createElement('pre');pre.className='cloud-compare private-value';pre.textContent=v===null?'삭제된 기록':JSON.stringify(v,null,2);details.append(h,pre)}box.append(details);const actions=document.createElement('div');actions.className='grid2';for(const [label,choice] of [['이 기기 유지','local'],['클라우드 유지','remote']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=busy;b.onclick=()=>resolveConflict(cf,choice);actions.append(b)}box.append(actions);el.append(box)}el.hidden=false}
+async function request(path,method='GET',body,token,headers={}){const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);try{const res=await fetch(URL_BASE+path,{method,headers:{apikey:PUBLIC_KEY,...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{}),...headers},...(body!==undefined?{body:JSON.stringify(body)}:{}),signal:ctrl.signal,cache:'no-store',credentials:'omit'});const text=await res.text();let data;try{data=text?JSON.parse(text):null}catch{data=null}if(!res.ok){const err=Error('HTTP '+res.status);err.status=res.status;err.code=data?.code||data?.error_code||'';throw err}return data}finally{clearTimeout(timer)}}
+async function token(force=false){if(!session)throw Error('로그인이 필요해요.');if(!force&&session.expires_at>Date.now()/1000+90)return session.access_token;try{const d=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token});if(d?.user?.id!==session.user.id)throw Error('계정 확인 실패');rememberSession(d);stopSocket();return session.access_token}catch(e){if([400,401,403].includes(e.status)){session=null;localStorage.removeItem(SESSION);stopSocket();setState('error','로그인 세션이 만료됐어요. 다시 로그인해 주세요. 기존 데이터는 남아 있어요.')}throw e}}
+const path='/rest/v1/pay_studio_sync';
+function rowQuery(c,id,rev){const q=new URLSearchParams({user_id:'eq.'+session.user.id,collection:'eq.'+c,record_id:'eq.'+id});if(rev!==undefined)q.set('revision','eq.'+rev);return path+'?'+q.toString()}
+async function pull(t){const out=new Map();for(let page=0;;page++){const q=new URLSearchParams({select:'collection,record_id,payload,revision,deleted',user_id:'eq.'+session.user.id,order:'collection.asc,record_id.asc',limit:'500',offset:String(page*500)});const rows=await request(path+'?'+q,'GET',undefined,t);if(!Array.isArray(rows))throw Error('클라우드 응답 오류');for(const r of rows){if(!collections.includes(r.collection)||typeof r.record_id!=='string')continue;const k=keyOf(r.collection,r.record_id);if(out.has(k))throw Error('서버 목록이 변경됐어요. 다시 확인합니다.');if(!r.deleted&&!safePayload(r.collection,r.record_id,r.payload))throw Error('클라우드 기록 형식을 확인해야 해요.');if(!r.deleted)r.payload=project(r.collection,r.payload);out.set(k,r)}if(rows.length<500)break;if(page>=199)throw Error('기록 수가 너무 많아요.')}return out}
+const remoteValue=r=>!r||r.deleted?null:r.payload;
+async function push(c,id,v,r,t){if(v!==null&&(!safePayload(c,id,v)||privateText(v)))throw Error('기록 형식 또는 개인정보를 확인해야 해요. 해당 기록은 전송하지 않았어요.');const payload={payload:v===null?{}:v,deleted:v===null};let rows;try{rows=r?await request(rowQuery(c,id,r.revision),'PATCH',payload,t,{Prefer:'return=representation'}):await request(path,'POST',{user_id:session.user.id,collection:c,record_id:id,...payload},t,{Prefer:'return=representation'})}catch(e){if(e.status===409)return null;throw e}return Array.isArray(rows)&&rows.length===1?rows[0]:null}
+function baseSet(k,r){const next=r?{rev:r.revision,v:remoteValue(r)}:undefined;if(equal(meta.base[k],next))return;if(!r)delete meta.base[k];else meta.base[k]=next;persistMeta()}
+function editingNow(){const el=document.activeElement;const unsavedSettings=active==='settings'&&($('pName').value!==(profile.name||'')||$('pRrn').value!==(profile.rrn||'')||$('pBank').value!==(profile.bankAccount||'')||num($('pDay').value)!==(num(profile.defaultPayday)||10)||$('appName').value!==(partner.name||'작업 페이')||$('nickname').value!==(partner.nickname||'')||$('vibration').checked!==!!partner.vibration);return unsavedSettings||!!document.querySelector('dialog[open]')||!$('scheduleForm').hidden||!!(el&&el.closest('#presetSettings,#partnerForm,#profileForm,#scheduleList,#focusBody,#invoice,#revGoal')&&['INPUT','TEXTAREA','SELECT'].includes(el.tagName)&&el.type!=='checkbox')||[...document.querySelectorAll('#scheduleList input[name=task],#focusBody input[name=task]')].some(x=>x.value.trim())||[...$('presetSettings').querySelectorAll('details[open]')].length>0}
+function apply(c,id,v){if(v!==null&&!safePayload(c,id,v))throw Error('기록 형식이 올바르지 않아요.');if(c==='goal'||c==='payday'){if(v===null)return false;if(c==='goal'){if(!write(K.goal,v.value))throw Error('로컬 저장 실패');$('revGoal').value=num(v.value)||''}else{const next={...profile,defaultPayday:v.value};if(!write(K.profile,next))throw Error('로컬 저장 실패');profile=next;$('pDay').value=v.value}return true}if(c==='awards'){const next={...awards};if(v===null)delete next[id];else next[id]=v.value;if(!write(K.awards,next))throw Error('로컬 저장 실패');awards=next;return true}const list=c==='logs'?logs:c==='calendar'?schedules:presets,old=list.find(x=>x.id===id);let next;if(v===null)next=list.filter(x=>x.id!==id);else{const record={...old,...v};if(old)for(const k of fields[c])if(!own(v,k)&&own(record,k))delete record[k];next=old?list.map(x=>x.id===id?record:x):[...list,record]}if(c==='presets'&&!next.length)throw Error('최소 하나의 채널을 유지해야 해요. 다른 채널을 먼저 동기화하세요.');if(!write(K[c],next))throw Error('로컬 저장 실패');if(c==='logs')logs=next;else if(c==='calendar')schedules=next;else presets=next;return true}
+function redraw(){if(!presets.some(p=>p.id===selected)&&selected!=='__fixed'){selected=presets[0].id;historicalInput=null;saveDraft()}renderChannels();renderCalc();if(focusId&&!schedules.some(s=>s.id===focusId))exitFocus();renderCalendar();renderLedger();if(active==='settings')renderSettings();renderAwards();renderSafety();if(releaseState.privacy)scanPrivacy(document.body)}
+async function perform(){if(!session||!navigator.onLine||storageBad)return;if(!meta||meta.user!==session.user.id)throw Error('이 기기의 계정 연결 정보를 확인해 주세요.');if(editingNow()){setState('paused','작성 중인 내용을 보호하고 있어요. 입력을 마친 뒤 동기화합니다.');return}const t=await token(),remote=await pull(t);const locals=localRecords(),keys=new Set([...locals.keys(),...remote.keys(),...Object.keys(meta.base)]);let changed=false, skipped=false, invalid=false;const nextConflicts=[];const applies=[];for(const k of keys){const [c,id]=JSON.parse(k),l=locals.get(k)??null,row=remote.get(k),r=remoteValue(row),base=meta.base[k];if(equal(l,r)){if(row)baseSet(k,row);else if(base)baseSet(k,null);continue}if(!base){if(l===null){if(r!==null)applies.push({k,c,id,l,v:r,row});continue}if(!row){if(!equal(localRecords().get(k)??null,l)){skipped=true;continue}const saved=await push(c,id,l,null,t);if(saved)baseSet(k,saved);else skipped=true;continue}if(c==='presets'&&!logs.length&&!schedules.length&&equal(l,project(c,defaults.find(p=>p.id===id)||{}))&&r!==null){applies.push({k,c,id,l,v:r,row});continue}if((c==='goal'&&l.value==='0'&&localStorage.getItem(K.goal)===null||c==='payday'&&l.value===10&&!logs.length&&!schedules.length)&&r!==null){applies.push({k,c,id,l,v:r,row});continue}nextConflicts.push({k,c,id,l,r,row});continue}const b=base.v,localChanged=!equal(l,b),remoteChanged=!equal(r,b)||(!row&&base.rev!==undefined);if(!localChanged){applies.push({k,c,id,l,v:r,row});continue}if(!remoteChanged){if((c==='goal'||c==='payday')&&l===null){skipped=true;continue}if(!equal(localRecords().get(k)??null,l)){skipped=true;continue}const saved=await push(c,id,l,row,t);if(saved)baseSet(k,saved);else skipped=true;continue}nextConflicts.push({k,c,id,l,r,row})}
+// Recheck each local value after async requests, so incoming data cannot erase fresh edits.
+if(!editingNow()){applies.sort((a,b)=>Number(a.v===null)-Number(b.v===null));for(const a of applies){if(!equal(localRecords().get(a.k)??null,a.l)){skipped=true;continue}try{if(apply(a.c,a.id,a.v)){changed=true;baseSet(a.k,a.row)}else skipped=true}catch(e){invalid=true}}}else if(applies.length)skipped=true;
+if(changed){redraw();checkAwards(false)}conflicts=nextConflicts;renderConflicts();last=new Date().toISOString();if(conflicts.length)setState('conflict','서로 다르게 수정된 기록만 확인해 주세요. 나머지 기록은 동기화됩니다.');else if(invalid)setState('error','일부 기록을 적용하지 못했어요. 로컬 데이터는 보존됩니다.');else if(skipped)setState('paused','추가 변경을 확인 중이에요. 곧 다시 동기화합니다.');else setState('ok',joined?'모든 작업이 동기화되었어요. 실시간 연결 중.':'동기화 완료 · 실시간 연결 대체 확인(약 30초).');startSocket();if(skipped&&!editingNow())again=true}
+async function sync(){if(!session)return;if(busy){again=true;return}if(!navigator.onLine){setState('offline','인터넷 연결이 없어요. 작업은 이 기기에 저장됩니다.');return}if(storageBad){setState('error','기기 저장소 오류를 먼저 해결해 주세요.');return}busy=true;setState('syncing','작업 기록을 안전하게 비교하고 있어요.');try{if(navigator.locks?.request)await navigator.locks.request('pay-studio-cloud-sync',{ifAvailable:true},async lock=>{if(lock)await perform();else setState('paused','다른 탭에서 동기화하고 있어요.')});else await perform()}catch(e){if(session){if(e.status===401){try{await token(true)}catch{}}if(session)setState('error',e.status?'연결 오류 (HTTP '+e.status+'). 로컬 기록은 유지됩니다.':e.name==='AbortError'||e instanceof TypeError?'네트워크 연결을 확인해 주세요. 로컬 기록은 유지됩니다.':e.message||'동기화 오류. 로컬 기록은 유지됩니다.')}}finally{busy=false;renderCloud();renderConflicts();if(again){again=false;queueSync(1200)}}}
+async function resolveConflict(cf,choice){if(busy||!session)return;if(!confirm('선택한 버전을 두 기기에 반영할까요? 다른 버전은 이 기록에서 교체됩니다. 백업을 확인해 주세요.'))return;busy=true;renderCloud();try{const t=await token(),all=await pull(t),row=all.get(cf.k),l=localRecords().get(cf.k)??null;if(!equal(l,cf.l)||!equal(remoteValue(row),cf.r)||row?.revision!==cf.row?.revision)throw Error('다른 기기에서 다시 변경됐어요. 최신 내용을 확인해 주세요.');if(choice==='local'){const saved=await push(cf.c,cf.id,l,row,t);if(!saved)throw Error('다시 변경됐어요. 최신 내용을 확인해 주세요.');baseSet(cf.k,saved)}else{if(!apply(cf.c,cf.id,cf.r))throw Error('이 설정은 삭제할 수 없어요.');baseSet(cf.k,row);redraw()}conflicts=conflicts.filter(x=>x.k!==cf.k);setState('paused','선택한 버전을 반영했어요.')}catch(e){setState('error',e.message||'충돌 해결 실패')}finally{busy=false;renderCloud();renderConflicts();queueSync(300)}}
+function queueSync(delay=650){if(!session)return;clearTimeout(debounce);debounce=setTimeout(sync,delay)}
+function stopSocket(){clearInterval(heartbeat);clearTimeout(wsRetry);heartbeat=0;joined=false;const old=ws;ws=null;if(old){old.onclose=null;try{old.close()}catch{}}}
+function startSocket(){if(ws||!session||!navigator.onLine||document.hidden)return;let sock;try{sock=new WebSocket(URL_BASE.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(PUBLIC_KEY)+'&vsn=1.0.0')}catch{return}ws=sock;const topic='realtime:pay-studio-'+session.user.id,joinRef=String(++sequence);const send=(event,payload,topicName=topic,ref=String(++sequence))=>{if(sock.readyState===1)sock.send(JSON.stringify({topic:topicName,event,payload,ref,join_ref:topicName==='phoenix'?null:joinRef}))};sock.onopen=()=>{send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'pay_studio_sync',filter:'user_id=eq.'+session.user.id}],private:false},access_token:session.access_token},topic,joinRef);heartbeat=setInterval(()=>send('heartbeat',{},'phoenix'),20000)};sock.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='phx_reply'&&m.ref===joinRef){joined=m.payload?.status==='ok';if(!joined)sock.close();else if(state==='ok')setState('ok','모든 작업이 동기화되었어요. 실시간 연결 중.')}else if(m.event==='postgres_changes')queueSync(250);else if(m.event==='phx_error'||m.event==='phx_close')sock.close()}catch{}};sock.onerror=()=>{try{sock.close()}catch{}};sock.onclose=()=>{if(ws!==sock)return;clearInterval(heartbeat);ws=null;joined=false;if(state==='ok')setState('ok','동기화 완료 · 실시간 재연결 중, 약 30초마다 확인해요.');if(session&&!document.hidden&&navigator.onLine)wsRetry=setTimeout(startSocket,15000)} }
+$('cloudLogin').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;setState('syncing','계정을 확인하고 있어요.');try{if(!navigator.onLine)throw Error('인터넷에 연결해 주세요.');const d=await request('/auth/v1/token?grant_type=password','POST',{email:$('cloudEmail').value.trim(),password:$('cloudPassword').value});if(meta&&meta.user!==d?.user?.id)throw Error('이 기기는 다른 계정의 기록과 연결된 적이 있어요. 데이터 혼합을 방지하기 위해 연결을 중단했어요.');rememberSession(d);if(!meta){meta={user:session.user.id,base:{}};persistMeta()}$('cloudPassword').value='';$('cloudLogin').reset();setState('paused','로그인 완료. 기록을 비교합니다.');}catch(e){if(session&&(!meta||meta.user!==session.user.id)){session=null;localStorage.removeItem(SESSION)}setState('error',e.status===400||e.status===401?'이메일·비밀번호 또는 이메일 인증 상태를 확인해 주세요.':e.status?'로그인 오류 (HTTP '+e.status+').':e.message||'연결에 실패했어요.')}finally{$('cloudPassword').value='';busy=false;renderCloud();if(session)queueSync(0)}};
+$('cloudNow').onclick=()=>queueSync(0);$('cloudLogout').onclick=()=>{if(busy||!session)return;if(!confirm('이 기기의 연결을 해제할까요? 로컬 기록과 클라우드 기록은 그대로 남습니다.'))return;stopSocket();clearTimeout(debounce);session=null;localStorage.removeItem(SESSION);conflicts=[];last=null;setState('idle','연결을 해제했어요. 작업 기록은 이 기기에 남아 있어요.');renderConflicts()};
+// Use existing write function; also detect original undo/restore raw storage writes on the periodic scan.
+const oldWrite=write;write=function(k,v){const ok=oldWrite(k,v);if(ok&&[K.logs,K.calendar,K.presets,K.goal,K.awards,K.profile].includes(k)){if(session&&!busy)setState(navigator.onLine?'paused':'offline',navigator.onLine?'변경 사항이 기기에 저장됐어요. 동기화 대기 중.':'오프라인 · 기기에 저장됐어요.');queueSync();}return ok};
+// Backup format stays unchanged; these two cloud keys intentionally do not start with jw_paycalc_.
+window.payStudioCloudBusy=()=>busy;
+window.payStudioCloudRestore=()=>{if(meta){meta={user:meta.user,base:{}};persistMeta()}};
+window.payStudioCloudReset=()=>{stopSocket();clearTimeout(debounce);session=null;meta=null;localStorage.removeItem(SESSION);localStorage.removeItem(META)};
+window.addEventListener('online',()=>queueSync(100));window.addEventListener('offline',()=>{stopSocket();if(session)setState('offline','오프라인 · 작업은 이 기기에 저장됩니다.')});window.addEventListener('focus',()=>queueSync(100));document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSocket()}else queueSync(100)});document.addEventListener('focusout',()=>{if(state==='paused')queueSync(500)});document.addEventListener('toggle',()=>{if(state==='paused')queueSync(500)},true);
+setInterval(()=>{if(session&&!document.hidden&&(!joined||!last||Date.now()-Date.parse(last)>=60000))queueSync(0)},30000);
+if(session&&(!meta||meta.user!==session.user.id)){session=null;localStorage.removeItem(SESSION)}
+setState(session?'paused':'idle',session?'저장된 계정으로 연결하고 있어요.':'Supabase에 만든 이메일 계정으로 연결하세요.');if(session)queueSync(500);
+})();
+
 </script></body></html>
+
+
+
+
